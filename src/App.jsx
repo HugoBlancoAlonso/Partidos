@@ -158,13 +158,16 @@ function App() {
       const { data: { session } } = await supabase.auth.getSession();
 
       if (session?.user) {
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('username, role')
-          .eq('id', session.user.id)
-          .single();
+        const [{ data: profile }, { data: isAdmin }] = await Promise.all([
+          supabase
+            .from('profiles')
+            .select('username')
+            .eq('id', session.user.id)
+            .single(),
+          supabase.rpc('is_admin'),
+        ]);
 
-        setUser({ ...session.user, role: profile?.role || 2 });
+        setUser({ ...session.user, role: isAdmin === true ? 1 : 2 });
         setUsername(profile?.username || 'usuario');
       }
       setSessionLoading(false);

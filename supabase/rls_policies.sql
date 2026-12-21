@@ -59,19 +59,21 @@ WITH CHECK (
   AND (role IS NULL OR role = 2 OR public.is_admin())
 );
 
--- UPDATE: Un usuario puede actualizar su propio perfil, pero NO puede escalarse a admin (role = 1).
+-- UPDATE: Un usuario puede actualizar su propio perfil. La columna role no se puede
+-- modificar desde la web: no tiene permiso (ver más abajo) y además la protege el trigger.
 CREATE POLICY "Usuarios pueden actualizar su propio perfil"
 ON public.profiles
 FOR UPDATE
 TO authenticated
 USING (auth.uid() = id)
-WITH CHECK (
-  auth.uid() = id
-  AND (
-    public.is_admin()
-    OR role = (SELECT p.role FROM public.profiles p WHERE p.id = auth.uid())
-  )
-);
+WITH CHECK (auth.uid() = id);
+
+-- PERMISOS POR COLUMNA: desde la web solo se leen id y username, y solo se edita username.
+-- El rol no es público; la web pregunta "¿soy admin?" con la función is_admin().
+REVOKE SELECT, UPDATE ON public.profiles FROM anon, authenticated;
+GRANT SELECT (id, username) ON public.profiles TO anon, authenticated;
+GRANT UPDATE (username) ON public.profiles TO authenticated;
+GRANT EXECUTE ON FUNCTION public.is_admin() TO anon, authenticated;
 
 -- TRIGGER DE SEGURIDAD ADICIONAL: Blindaje contra escalada de privilegios en profiles
 CREATE OR REPLACE FUNCTION public.protect_profile_role()

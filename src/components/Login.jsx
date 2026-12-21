@@ -99,14 +99,17 @@ export default function Login({ onLogin }) {
           return;
         }
 
-        // Obtener username del perfil
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('username, role')
-          .eq('id', data.user.id)
-          .single();
+        // Obtener username del perfil y comprobar si es admin
+        const [{ data: profile }, { data: isAdmin }] = await Promise.all([
+          supabase
+            .from('profiles')
+            .select('username')
+            .eq('id', data.user.id)
+            .single(),
+          supabase.rpc('is_admin'),
+        ]);
 
-        onLogin(data.user, profile?.username || trimmedUsername.toLowerCase(), profile?.role);
+        onLogin(data.user, profile?.username || trimmedUsername.toLowerCase(), isAdmin === true ? 1 : 2);
       }
     } catch (err) {
       setError('Error de conexión. Inténtalo de nuevo.');
