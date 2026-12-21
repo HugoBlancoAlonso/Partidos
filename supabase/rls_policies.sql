@@ -106,6 +106,30 @@ BEFORE INSERT OR UPDATE ON public.profiles
 FOR EACH ROW
 EXECUTE FUNCTION public.protect_profile_role();
 
+-- FORMATO DE USERNAME: de 3 a 20 caracteres (minúsculas sin tilde, números o _),
+-- obligatorio y sin repetir. Se detiene sin cambiar nada si algún nombre actual no lo cumple.
+DO $$
+DECLARE
+  no_validos bigint;
+  repetidos bigint;
+BEGIN
+  SELECT count(*) FILTER (WHERE username IS NULL OR username !~ '^[a-z0-9_]{3,20}$'),
+         count(username) - count(DISTINCT lower(username))
+    INTO no_validos, repetidos
+    FROM public.profiles;
+  IF no_validos > 0 OR repetidos > 0 THEN
+    RAISE EXCEPTION 'NO SE HA CAMBIADO NADA. Nombres no validos: %, repetidos: %', no_validos, repetidos;
+  END IF;
+END;
+$$;
+
+ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS profiles_username_formato;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_username_formato
+CHECK (username IS NOT NULL AND username ~ '^[a-z0-9_]{3,20}$');
+
+CREATE UNIQUE INDEX IF NOT EXISTS profiles_username_unico
+ON public.profiles (lower(username));
+
 -- ------------------------------------------------------------------------------
 -- 3. TABLA: competitions
 -- ------------------------------------------------------------------------------

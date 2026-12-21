@@ -31,6 +31,14 @@ export default function Login({ onLogin }) {
       return;
     }
 
+    // Mismo formato que exige la base de datos (profiles_username_formato).
+    // Solo al registrarse, para no impedir el acceso a cuentas ya creadas.
+    if (isRegister && !/^[a-z0-9_]{3,20}$/.test(trimmedUsername.toLowerCase())) {
+      setError('Usa de 3 a 20 caracteres: letras sin tilde ni ñ, números o guion bajo (_)');
+      setLoading(false);
+      return;
+    }
+
     if (password.length < 6) {
       setError('La contraseña debe tener al menos 6 caracteres');
       setLoading(false);
