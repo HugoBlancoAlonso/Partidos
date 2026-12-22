@@ -1,7 +1,9 @@
 -- Pruebas de la base de datos. Todo se deshace al terminar.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(41);
+select plan(45);
+
+insert into public.import_log (competition, ok, error) values ('t-liga', false, 'prueba');
 
 -- Datos de prueba ------------------------------------------------------------
 insert into auth.users (id, email) values
@@ -89,6 +91,8 @@ select throws_ok($$ select * from public.follows $$, '42501', null, 'sin sesion 
 select throws_ok($$ select * from public.my_progress() $$, '42501', null, 'sin sesion no hay progreso');
 select throws_ok($$ insert into public.teams (slug, name, short_name) values ('x', 'x', 'x') $$, '42501', null, 'sin sesion no se crea nada');
 
+select throws_ok($$ select * from public.import_log $$, '42501', null, 'sin sesion no se ve el registro');
+
 -- Beto -------------------------------------------------------------------------
 select pg_temp.entrar('b1');
 select lives_ok($$ insert into public.watched_matches (match_id) values (pg_temp.partido('t-liga','actual','1')) $$, 'un usuario marca un partido');
@@ -120,10 +124,15 @@ select results_eq(
   'cuenta bien, sin cancelados ni otras temporadas');
 select is((select next_kickoff_at from public.my_progress() where team_name = 'Uno'), now() + interval '5 days', 'el proximo partido salta los cancelados');
 
+select is_empty($$ select * from public.import_log $$, 'un usuario normal no ve el registro');
+select throws_ok($$ insert into public.import_log (competition, ok) values ('x', true) $$, '42501', null, 'ni escribe en el');
+
 -- Admin ------------------------------------------------------------------------
 select pg_temp.entrar('c1');
 select isnt_empty($$ update public.matches set home_score = 2, away_score = 1, status = 'finished' where id = pg_temp.partido('t-liga','actual','1') returning id $$, 'el admin apunta un resultado');
 select is_empty($$ select 1 from public.watched_matches $$, 'el admin tampoco ve lo que han visto otros');
+
+select isnt_empty($$ select * from public.import_log where error = 'prueba' $$, 'el admin ve el registro');
 
 -- Borrados ---------------------------------------------------------------------
 select set_config('role', 'postgres', true);

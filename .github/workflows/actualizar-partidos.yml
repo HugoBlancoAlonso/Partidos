@@ -4,9 +4,15 @@ on:
   schedule:
     - cron: '17 5 * * *' # cada día a las 5:17 UTC: 6:17 en España en invierno y 7:17 en verano
   workflow_dispatch:
+    inputs:
+      simular_fallo:
+        description: Simular un fallo para probar el aviso por correo (no actualiza nada)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: actualizar-partidos
@@ -14,15 +20,31 @@ concurrency:
 jobs:
   actualizar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
-      FOOTBALL_API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
           node-version: 24
       - name: Actualizar todas las competiciones de la API
-        run: npm run actualizar -- todas
+        shell: bash # así un fallo no se pierde al pasar por tee
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          FOOTBALL_API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
+          SIMULAR_FALLO: ${{ inputs.simular_fallo }}
+        run: |
+          if [ "$SIMULAR_FALLO" = true ]; then
+            echo '✗ Esto es una prueba del aviso. No ha fallado nada.' | tee salida.txt
+            exit 1
+          fi
+          npm run actualizar -- todas 2>&1 | tee salida.txt
+      - name: Avisar del resultado
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RESULTADO: ${{ job.status }}
+          EJECUCION: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DUENO: ${{ github.repository_owner }}
+        run: bash scripts/avisar.sh

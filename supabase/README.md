@@ -13,6 +13,7 @@ La estructura vive en `migrations/`. Cada archivo se aplica una sola vez y en or
 | `…_huecos.sql` | Eliminatorias sin publicar que se sustituyen solas |
 | `…_eliminatorias_y_banderas.sql` | Clasificados que se colocan solos y banderas de las selecciones |
 | `…_colores.sql` | Colores de cada equipo |
+| `…_registro.sql` | Registro de importaciones |
 
 ## Crearla en un proyecto de Supabase
 
