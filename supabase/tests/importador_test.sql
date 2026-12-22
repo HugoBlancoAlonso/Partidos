@@ -1,7 +1,7 @@
 -- Pruebas del importador. Todo se deshace al terminar.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(37);
+select plan(41);
 
 -- Copa con liga, semifinal a ida y vuelta y final
 create function pg_temp.copa() returns jsonb language sql as $$ select '{
@@ -27,7 +27,7 @@ create function pg_temp.con(p_partido int, p_cambio jsonb) returns jsonb languag
 create view pg_temp.copa_partidos as select m.* from public.matches m join public.seasons s on s.id = m.season_id join public.competitions c on c.id = s.competition_id where c.slug = 't-copa';
 
 -- Importar -------------------------------------------------------------------
-select is(public.import_season(pg_temp.copa(), true) - 'equipos_nuevos', '{"competicion": "Copa", "temporada": "2026/27", "nuevos": 5, "actualizados": 0, "sin_cambios": 0, "no_estan_en_el_archivo": []}', 'la prueba dice lo que pasaria');
+select is(public.import_season(pg_temp.copa(), true) - 'equipos_nuevos', '{"competicion": "Copa", "temporada": "2026/27", "nuevos": 5, "actualizados": 0, "sin_cambios": 0, "huecos_quitados": 0, "no_estan_en_el_archivo": []}', 'la prueba dice lo que pasaria');
 select is((select count(*)::int from public.competitions where slug = 't-copa') + (select count(*)::int from public.teams where slug like 't-%'), 0, 'y no guarda nada');
 select is(public.import_season(pg_temp.copa()) -> 'equipos_nuevos', '["Alfa", "Beta"]', 'dice que equipos son nuevos');
 select is((select count(*)::int from pg_temp.copa_partidos), 5, 'guarda todos los partidos');
@@ -39,7 +39,7 @@ select results_eq($$ select g.key, g.position::int from public.stages g join pub
 
 -- Repetir --------------------------------------------------------------------
 create temp table antes as select * from pg_temp.copa_partidos;
-select is(public.import_season(pg_temp.copa()) - '{competicion,temporada}'::text[], '{"nuevos": 0, "actualizados": 0, "sin_cambios": 5, "equipos_nuevos": [], "no_estan_en_el_archivo": []}', 'repetir no cambia nada');
+select is(public.import_season(pg_temp.copa()) - '{competicion,temporada}'::text[], '{"nuevos": 0, "actualizados": 0, "sin_cambios": 5, "huecos_quitados": 0, "equipos_nuevos": [], "no_estan_en_el_archivo": []}', 'repetir no cambia nada');
 select set_eq('select * from pg_temp.copa_partidos', 'select * from antes', 'los partidos quedan identicos');
 select is(public.import_season(pg_temp.con(0, '{"estado": "terminado", "resultado": [2, 1]}')) ->> 'actualizados', '1', 'un resultado nuevo cambia solo ese partido');
 select ok((select status = 'finished' and home_score = 2 and away_score = 1 and city = 'León' from pg_temp.copa_partidos where external_id = '1'), 'y lo guarda bien');
@@ -50,6 +50,14 @@ select ok((select extra_time and home_penalties = 4 from pg_temp.copa_partidos w
 update public.matches set home_team_id = (select id from public.teams where slug = 't-alfa') where id = (select id from pg_temp.copa_partidos where external_id = '5');
 select lives_ok($$ select public.import_season(pg_temp.copa()) $$, 'se reimporta con un finalista puesto');
 select ok((select home_team_id is not null from pg_temp.copa_partidos where external_id = '5'), 'y el finalista sigue');
+
+-- Huecos: se quitan al llegar el partido real, aunque alguien los haya marcado
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'ana@prueba.test');
+select is(public.import_season(jsonb_insert(pg_temp.copa(), '{partidos,-1}', '{"id": "hueco-final-1", "fase": "final", "fecha": "2027-05-30"}', true)) ->> 'nuevos', '1', 'crea un hueco');
+insert into public.watched_matches (user_id, match_id) select '00000000-0000-0000-0000-0000000000a1', id from pg_temp.copa_partidos where external_id in ('hueco-final-1', '1');
+select ok(public.import_season(pg_temp.copa()) @> '{"huecos_quitados": 1, "no_estan_en_el_archivo": []}', 'lo quita cuando ya no viene');
+select is((select count(*)::int from pg_temp.copa_partidos), 5, 'y el total queda bien');
+select is((select count(*)::int from public.watched_matches), 1, 'sin tocar los partidos vistos de verdad');
 
 -- Quitar partidos y cambiar fases
 select is(public.import_season(pg_temp.copa() #- '{partidos,1}') -> 'no_estan_en_el_archivo', '["2"]', 'avisa de los que faltan en el archivo');
@@ -65,7 +73,7 @@ select is((select count(*)::int from public.competitions where slug = 't-copa'),
 
 -- API: el equipo se reconoce por su numero aunque cambie de nombre
 select is(public.import_season(pg_temp.api('901', 'Alfa CF', 't-alfa')) -> 'equipos_nuevos', '["Gama"]', 'un equipo ya creado a mano se reutiliza');
-select is(public.import_season(pg_temp.api('901', 'Alfa Renombrado', 't-alfa-renombrado')) - '{competicion,temporada}'::text[], '{"nuevos": 0, "actualizados": 0, "sin_cambios": 1, "equipos_nuevos": [], "no_estan_en_el_archivo": []}', 'y si la API le cambia el nombre no se duplica');
+select is(public.import_season(pg_temp.api('901', 'Alfa Renombrado', 't-alfa-renombrado')) - '{competicion,temporada}'::text[], '{"nuevos": 0, "actualizados": 0, "sin_cambios": 1, "huecos_quitados": 0, "equipos_nuevos": [], "no_estan_en_el_archivo": []}', 'y si la API le cambia el nombre no se duplica');
 select throws_like($$ select public.import_season(pg_temp.api('999', 'Otro Alfa', 't-alfa')) $$, 'Hay equipos distintos con el mismo id%', 'dos equipos de la API no se confunden');
 select throws_like($$ select public.import_season(pg_temp.api('901', 'Alfa', 't-alfa') - 'fuente') $$, 'Esta temporada ya se importó desde%', 'no se mezclan fuentes en una temporada');
 

@@ -48,11 +48,16 @@ test('lo que no se entiende da error en vez de guardarse mal', () => {
 
 // Champions --------------------------------------------------------------------
 const nadie = { id: null, name: null, shortName: null, crest: null }
-const champions = (...cambios) => JSON.parse(JSON.stringify(convertirDatos(
+const championsConHuecos = (...cambios) => JSON.parse(JSON.stringify(convertirDatos(
   'champions-league',
-  { matches: cambios.map((c, i) => partido({ id: i + 1, season: { startDate: '2026-07-07', endDate: '2027-06-05' }, ...c })) },
+  { matches: cambios.map((c, i) => partido({ id: i + 1, season: { startDate: '2026-07-07', endDate: '2027-01-27' }, ...c })) },
   { teams: [{ id: 81, venue: 'Camp Nou' }] },
 )))
+const esHueco = (p) => p.id.startsWith('hueco-')
+const champions = (...cambios) => {
+  const datos = championsConHuecos(...cambios)
+  return { ...datos, partidos: datos.partidos.filter((p) => !esHueco(p)) }
+}
 const liga = { stage: 'LEAGUE_STAGE', utcDate: '2026-09-08T19:00:00Z' }
 
 test('Champions: la final va la última y no usa el estadio del local', () => {
@@ -89,4 +94,37 @@ test('Champions: deja fuera las rondas previas', () => {
     liga, { stage: 'PLAYOFFS', utcDate: '2027-02-16T20:00:00Z' })
   assert.deepEqual(partidos.map((p) => p.fase), ['fase-liga', 'play-off'])
   assert.deepEqual([temporada.nombre, temporada.inicio, temporada.fin], ['2026/27', '2026-09-08', '2027-06-05'])
+})
+
+test('Champions: huecos hasta que la API publica los cruces', () => {
+  const contar = (...cambios) => {
+    const datos = championsConHuecos(...cambios)
+    const huecos = datos.partidos.filter(esHueco)
+    assert.equal(new Set(huecos.map((p) => p.id)).size, huecos.length)
+    return { datos, huecos, de: (fase) => datos.partidos.filter((p) => p.fase === fase).length }
+  }
+  const { datos, huecos } = contar(liga)
+  assert.equal(huecos.length, 45)
+  assert.equal(datos.temporada.fin, '2027-06-05')
+  assert.deepEqual(huecos.at(-1), { id: 'hueco-final-1', fase: 'final', fecha: '2027-06-05' })
+
+  // Publicada una ida y la final: sus huecos se van y el total no cambia
+  const parte = contar(liga, { stage: 'LAST_16', utcDate: '2027-03-10T20:00:00Z' }, { stage: 'FINAL', utcDate: '2027-06-05T19:00:00Z' })
+  assert.deepEqual([parte.huecos.length, parte.de('octavos'), parte.de('final')], [43, 16, 1])
+  assert.equal(parte.huecos.filter((p) => p.id.includes('octavos-ida')).length, 7)
+
+  // Una ida aplazada a los días de la vuelta tampoco descuadra el total
+  const semis = ['2027-04-27', '2027-05-06', '2027-05-04', '2027-05-05'].map((dia) => ({ stage: 'SEMI_FINALS', utcDate: `${dia}T19:00:00Z` }))
+  assert.equal(contar(liga, ...semis).de('semifinales'), 4)
+})
+
+test('Champions: cambio de temporada', () => {
+  const season = { startDate: '2027-07-06', endDate: '2028-06-03' }
+  assert.equal(championsConHuecos({ season, stage: 'QUALIFICATION_ROUND_1', utcDate: '2027-07-06T19:00:00Z' }), null)
+  assert.throws(() => championsConHuecos({ ...liga, season }), /Falta el calendario de eliminatorias de 2027\/28/)
+})
+
+test('letras que no son del español', () => {
+  const { equipos } = convertir({ homeTeam: { id: 1, name: 'FK Bodø/Glimt' }, awayTeam: { id: 2, name: 'ŠK Slovan Bratislava' } })
+  assert.deepEqual(equipos.map((e) => e.id), ['fk-bodo-glimt', 'sk-slovan-bratislava'])
 })

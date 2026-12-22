@@ -37,13 +37,20 @@ try {
   salir(`Los datos de football-data.org no son los esperados. No se ha guardado nada.\n  ${error.message}`)
 }
 
-console.log(`\nDescargados ${datos.partidos.length} partidos, del ${datos.temporada.inicio} al ${datos.temporada.fin}`)
+if (!datos) {
+  console.log('\nDe la temporada nueva solo se han publicado las rondas previas. No hay nada que guardar todavía.\n')
+  process.exit(0)
+}
+
+console.log(`\n${datos.partidos.length} partidos, del ${datos.temporada.inicio} al ${datos.temporada.fin}`)
 for (const fase of datos.fases) {
   const partidos = datos.partidos.filter((p) => p.fase === fase.id)
+  const huecos = partidos.filter((p) => p.id.startsWith('hueco-')).length
   const sinHora = partidos.filter((p) => !p.comienzo && p.estado === 'programado').length
-  const sinEquipo = partidos.filter((p) => !p.local || !p.visitante).length
+  const sinEquipo = partidos.filter((p) => !p.local || !p.visitante).length - huecos
   console.log(`  ${`${fase.nombre}:`.padEnd(18)} ${partidos.length}`
     + (sinHora ? `, ${sinHora} con la hora por confirmar` : '')
-    + (sinEquipo ? `, ${sinEquipo} sin equipos todavía` : ''))
+    + (sinEquipo ? `, ${sinEquipo} sin equipos todavía` : '')
+    + (huecos ? `, ${huecos} por publicar` : ''))
 }
 await guardar(datos, { probar })
