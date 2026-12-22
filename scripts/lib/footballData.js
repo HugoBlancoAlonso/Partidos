@@ -94,6 +94,7 @@ function buscarCruces(matches, idaYVuelta) {
   for (const partidos of parejas.values()) {
     if (partidos.length !== 2) continue // aún falta uno de los dos
     const [ida, vuelta] = partidos.sort(porFecha)
+    if (ida.homeTeam.id !== vuelta.awayTeam.id) continue // no han cambiado de campo: no es ida y vuelta
     const cruce = `${FASES[ida.stage].id}-${ida.id}`
     cruces.set(ida.id, { cruce, ida_vuelta: 'ida' })
     cruces.set(vuelta.id, { cruce, ida_vuelta: 'vuelta' })

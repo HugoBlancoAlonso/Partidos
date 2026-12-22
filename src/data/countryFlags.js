@@ -91,13 +91,4 @@ export function getFlagUrl(countryName) {
   return `https://flagcdn.com/w80/${code}.png`;
 }
 
-/**
- * Verifica si el nombre del equipo es un equipo real (no genérico de eliminatorias)
- * @param {string} teamName
- * @returns {boolean}
- */
-export function isRealTeam(teamName) {
-  return countryFlags.hasOwnProperty(teamName);
-}
-
 export default countryFlags;

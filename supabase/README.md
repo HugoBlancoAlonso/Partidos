@@ -11,6 +11,7 @@ La estructura vive en `migrations/`. Cada archivo se aplica una sola vez y en or
 | `…_progreso.sql` | Temporada actual y totales para la pantalla de inicio |
 | `…_importador.sql` | Entrada de partidos, con sus comprobaciones. Guía en `competiciones/README.md` |
 | `…_huecos.sql` | Eliminatorias sin publicar que se sustituyen solas |
+| `…_eliminatorias_y_banderas.sql` | Clasificados que se colocan solos y banderas de las selecciones |
 
 ## Crearla en un proyecto de Supabase
 

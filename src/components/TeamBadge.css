@@ -1,0 +1,29 @@
+.team-badge {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.team-badge text {
+  fill: #fff;
+  font-weight: 700;
+}
+
+.team-badge--flag {
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.team-badge--unknown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--text-muted, #888);
+  border-radius: 50%;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 700;
+}

@@ -53,30 +53,6 @@
   text-align: right;
 }
 
-/* Flag circular */
-.match-card__flag {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex-shrink: 0;
-  border: 2px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-
-.match-card__flag-placeholder {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--bg-glass);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  flex-shrink: 0;
-  border: 2px solid rgba(255, 255, 255, 0.06);
-}
-
 .match-card__team-name {
   font-size: var(--fs-sm);
   font-weight: 500;
