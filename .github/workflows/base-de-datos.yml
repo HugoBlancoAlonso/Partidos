@@ -2,10 +2,10 @@ name: Base de datos
 
 on:
   pull_request:
-    paths: ['supabase/**', 'scripts/**', '.github/workflows/base-de-datos.yml']
+    paths: ['supabase/**', 'scripts/**', 'src/utils/**', '.github/workflows/base-de-datos.yml']
   push:
     branches: [main]
-    paths: ['supabase/**', 'scripts/**']
+    paths: ['supabase/**', 'scripts/**', 'src/utils/**']
 
 permissions:
   contents: read

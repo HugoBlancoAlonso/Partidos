@@ -76,6 +76,12 @@ Todos los que aparecen en los partidos. El `id` de un equipo tiene que ser siemp
 
 Si el equipo ya existe, no se le cambia el nombre.
 
+| Campo | Ejemplo | Qué es |
+| --- | --- | --- |
+| `nombre_corto` | `"Cultural"` | Opcional |
+| `pais` | `"ES"` | En las selecciones, sirve para poner la bandera. Inglaterra es `GB-ENG`. |
+| `escudo` | `"/escudos/cultural.png"` | Opcional. Una dirección web o una imagen de la carpeta `public/`. Sin él, la web dibuja uno con las iniciales. |
+
 ### Partidos
 
 | Campo | Ejemplo | Qué es |
@@ -102,6 +108,10 @@ Si el equipo ya existe, no se le cambia el nombre.
 | `local_texto`, `visitante_texto` | `"Ganador semifinal 1"` | Lo que se lee mientras no hay equipo |
 | `local_de`, `visitante_de` | `"ganador:SF1"` | De qué cruce sale el equipo: `ganador:` o `perdedor:` |
 
+Con `local_de` y `visitante_de`, **el clasificado se coloca solo** al importar los resultados del cruce anterior. Cuenta el global de la ida y la vuelta, y si hay empate, los penaltis. Si corriges un resultado, también se corrige la ronda siguiente.
+
+Si sabes el equipo, escribe `local` en lugar de `local_de`: no pueden ir los dos.
+
 ### Solo para las API
 
 `fuente`, `temporada.codigo_fuente`, `id_fuente` en cada equipo y `comienzo` en cada partido (la hora exacta, `2026-08-15T19:00:00Z`, en lugar de `fecha` y `hora`). A mano no se usan.
@@ -109,4 +119,4 @@ Si el equipo ya existe, no se le cambia el nombre.
 ## Qué no hace
 
 - No borra partidos reales. Si quitas un partido del archivo, avisa de que sigue en la base.
-- No coloca aún a los clasificados en la siguiente ronda. Eso es el paso 4.7 de la ruta.
+- No sabe quién pasa de una fase de grupos. Esos equipos se escriben a mano.
