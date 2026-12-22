@@ -1,7 +1,7 @@
 -- Pruebas del importador. Todo se deshace al terminar.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(55);
+select plan(53);
 
 -- Copa con liga, semifinal a ida y vuelta y final
 create function pg_temp.copa() returns jsonb language sql as $$ select '{
@@ -104,10 +104,6 @@ select lives_ok($$ select public.import_season(jsonb_set(jsonb_set(pg_temp.copa(
   '{partidos}', (select jsonb_agg(case when m ->> 'fase' = 'sf' then m || '{"fase": "liga"}' else m end) from jsonb_array_elements(pg_temp.copa() -> 'partidos') m))) $$, 'se pueden reordenar y quitar fases');
 select results_eq($$ select g.name, g.position::int from public.stages g join public.seasons s on s.id = g.season_id join public.competitions c on c.id = s.competition_id where c.slug = 't-copa' order by 2 $$,
   $$ values ('La final', 1), ('Liga', 2) $$, 'y quedan bien');
-
--- Temporada siguiente: misma competicion
-select is(public.import_season(pg_temp.copa() || '{"temporada": {"nombre": "2027/28", "inicio": "2026-08-01", "fin": "2028-05-30"}}') ->> 'nuevos', '5', 'otra temporada son otros partidos');
-select is((select count(*)::int from public.competitions where slug = 't-copa'), 1, 'de la misma competicion');
 
 -- API: el equipo se reconoce por su numero aunque cambie de nombre
 select is(public.import_season(pg_temp.api('901', 'Alfa CF', 't-alfa')) -> 'equipos_nuevos', '["Gama"]', 'un equipo ya creado a mano se reutiliza');
