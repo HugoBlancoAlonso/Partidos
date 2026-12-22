@@ -31,3 +31,15 @@ export function compareMatchDates(a, b) {
   const keyB = key(b);
   return keyA === keyB ? 0 : keyA < keyB ? -1 : 1;
 }
+
+// "2027-01-02" -> ['Faltan', '11 días']. Devuelve null si no hay fecha.
+export function daysLabel(fecha, now = new Date()) {
+  const date = parseMatchDate(fecha);
+  if (!date) return null;
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((date - today) / 86_400_000); // redondeado por los cambios de hora
+  if (days === 0) return ['', 'Hoy'];
+  if (days === 1) return ['', 'Mañana'];
+  if (days === -1) return ['', 'Ayer'];
+  return [days > 0 ? 'Faltan' : 'Hace', `${Math.abs(days)} días`];
+}
