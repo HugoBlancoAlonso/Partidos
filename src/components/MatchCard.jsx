@@ -6,10 +6,14 @@ import './MatchCard.css';
 export default function MatchCard({ match, isWatched, onToggleWatched }) {
   const [expanded, setExpanded] = useState(false);
 
-  const localFlag = getFlagUrl(match.equipo_local) || getBadgeUrl(match.equipo_local);
-  const visitFlag = getFlagUrl(match.equipo_visitante) || getBadgeUrl(match.equipo_visitante);
-  const localIsReal = isRealCountry(match.equipo_local) || isRealClub(match.equipo_local);
-  const visitIsReal = isRealCountry(match.equipo_visitante) || isRealClub(match.equipo_visitante);
+  // En eliminatorias, el equipo puede no conocerse todavía
+  const localName = match.equipo_local || 'Por definir';
+  const visitName = match.equipo_visitante || 'Por definir';
+
+  const localFlag = getFlagUrl(localName) || getBadgeUrl(localName);
+  const visitFlag = getFlagUrl(visitName) || getBadgeUrl(visitName);
+  const localIsReal = isRealCountry(localName) || isRealClub(localName);
+  const visitIsReal = isRealCountry(visitName) || isRealClub(visitName);
 
   // Formatear fecha
   const formatDate = (dateStr) => {
@@ -49,33 +53,33 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
               <img
                 className="match-card__flag"
                 src={localFlag}
-                alt={match.equipo_local}
+                alt={localName}
                 loading="lazy"
                 onError={(e) => {
                   e.target.onerror = null;
-                  e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(match.equipo_local)}&background=333&color=fff&rounded=true&bold=true`;
+                  e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(localName)}&background=333&color=fff&rounded=true&bold=true`;
                 }}
               />
             ) : (
               <div className="match-card__flag-placeholder">⚽</div>
             )}
-            <span className="match-card__team-name">{match.equipo_local}</span>
+            <span className="match-card__team-name">{localName}</span>
           </div>
 
           <span className="match-card__vs">vs</span>
 
           {/* Equipo visitante */}
           <div className="match-card__team match-card__team--away">
-            <span className="match-card__team-name">{match.equipo_visitante}</span>
+            <span className="match-card__team-name">{visitName}</span>
             {visitIsReal && visitFlag ? (
               <img
                 className="match-card__flag"
                 src={visitFlag}
-                alt={match.equipo_visitante}
+                alt={visitName}
                 loading="lazy"
                 onError={(e) => {
                   e.target.onerror = null;
-                  e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(match.equipo_visitante)}&background=333&color=fff&rounded=true&bold=true`;
+                  e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(visitName)}&background=333&color=fff&rounded=true&bold=true`;
                 }}
               />
             ) : (

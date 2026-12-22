@@ -51,12 +51,31 @@ export function useWatchedMatches(userId) {
 
     async function fetchWatched() {
       setLoading(true);
-      const { data, error } = await supabase
-        .from('watched_matches')
-        .select('match_id')
-        .eq('user_id', userId);
 
-      if (cancelled) return;
+      // Supabase devuelve como máximo 1000 filas por petición: se piden por páginas.
+      // El orden fijo evita que una fila se repita o se pierda entre páginas.
+      const pageSize = 1000;
+      const data = [];
+      let error = null;
+
+      for (let from = 0; ; from += pageSize) {
+        const { data: page, error: pageError } = await supabase
+          .from('watched_matches')
+          .select('match_id')
+          .eq('user_id', userId)
+          .order('match_id')
+          .range(from, from + pageSize - 1);
+
+        if (cancelled) return;
+
+        if (pageError) {
+          error = pageError;
+          break;
+        }
+
+        data.push(...page);
+        if (page.length < pageSize) break;
+      }
 
       if (error) {
         console.error('Error cargando partidos vistos:', error);

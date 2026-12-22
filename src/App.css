@@ -18,3 +18,45 @@
   font-size: 3rem;
   animation: pulse 1.5s ease-in-out infinite;
 }
+
+/* Pantalla de error inesperado */
+.app-error {
+  max-width: 360px;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  text-align: center;
+}
+
+.app-error__title {
+  font-size: 1.5rem;
+  color: var(--text-primary);
+}
+
+.app-error__text {
+  color: var(--text-secondary);
+}
+
+.app-error__btn {
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 16px;
+  background: #fff;
+  color: #000;
+  font-weight: 700;
+}
+
+.app-error__link {
+  padding: 10px;
+  color: var(--text-secondary);
+}
+
+/* Aviso de que una acción no se ha guardado */
+.action-error {
+  margin: 6px 0 0;
+  color: #ff6b63;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
