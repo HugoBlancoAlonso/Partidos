@@ -121,6 +121,24 @@ Si sabes el equipo, escribe `local` en lugar de `local_de`: no pueden ir los dos
 
 `fuente`, `temporada.codigo_fuente`, `id_fuente` en cada equipo y `comienzo` en cada partido (la hora exacta, `2026-08-15T19:00:00Z`, en lugar de `fecha` y `hora`). A mano no se usan.
 
+## Cambio de temporada
+
+La competición y los equipos son los mismos: solo se añade una temporada. Lo que cada uno sigue y lo que ha visto se conserva. La web muestra la temporada anterior, como terminada, hasta el día en que empieza la nueva.
+
+### Cada verano
+
+- [ ] **Ligas de la API (LaLiga, Premier…):** nada. La temporada nueva entra sola cuando la publica la API.
+- [ ] **Champions:** añadir sus fechas en `calendario`, en `scripts/lib/footballData.js`. Son el primer día de cada ida y de cada vuelta, y la final. La UEFA las publica antes del verano. Si faltan, la actualización diaria avisa por correo y no guarda la Champions hasta que estén.
+- [ ] **Primera RFEF y Liga de Naciones:** copiar el archivo del año anterior con otro nombre y cambiar:
+  - `temporada.nombre`, `inicio` y `fin`.
+  - Los equipos que suben y bajan. Los que siguen, con el mismo `id`.
+  - Los partidos, sin resultados. Los `id` se pueden repetir, porque son de otra temporada.
+- [ ] Probar con `--probar` y revisar los **equipos nuevos**: solo deberían salir los que no habían estado nunca.
+
+No borres los archivos de años anteriores.
+
+Si se te olvida cambiar el nombre de la temporada, o lo escribes de otra forma, el importador lo detecta y no guarda nada.
+
 ## Qué no hace
 
 - No borra partidos reales. Si quitas un partido del archivo, avisa de que sigue en la base.

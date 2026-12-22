@@ -14,6 +14,7 @@ La estructura vive en `migrations/`. Cada archivo se aplica una sola vez y en or
 | `…_eliminatorias_y_banderas.sql` | Clasificados que se colocan solos y banderas de las selecciones |
 | `…_colores.sql` | Colores de cada equipo |
 | `…_registro.sql` | Registro de importaciones |
+| `…_cambio_de_temporada.sql` | Protecciones al añadir una temporada nueva |
 
 ## Crearla en un proyecto de Supabase
 
