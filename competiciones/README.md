@@ -1,8 +1,21 @@
 # Meter una competición
 
+## Si está en la API
+
+Las grandes ligas llegan solas de football-data.org. Un comando las trae enteras, con horarios y resultados, y se puede repetir para actualizarlas:
+
+```
+npm run actualizar -- laliga --probar
+npm run actualizar -- laliga
+```
+
+Con `--probar` no se guarda nada. Las competiciones disponibles están en `scripts/lib/footballData.js`. Hace falta la configuración de más abajo y `FOOTBALL_API_KEY` en `.env`.
+
+## Si se escribe a mano
+
 Cada competición es un archivo `.json` en esta carpeta. El formato es el mismo para lo que se escribe a mano y para lo que llega de una API.
 
-## Pasos
+### Pasos
 
 1. Copia `ejemplo.json` y cámbiale el nombre, por ejemplo `liga-de-naciones-2026-27.json`.
 2. Rellénalo.
