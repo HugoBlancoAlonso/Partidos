@@ -1,19 +1,43 @@
 // Convierte lo que devuelve football-data.org al formato de competiciones/README.md
 
-// La clave es el id de la competición en nuestra base: no se cambia nunca
+const LIGA = ['REGULAR_SEASON']
+
+// La clave es el id de la competición en nuestra base: no se cambia nunca.
+// Las fases van en el orden en que se juegan.
 export const COMPETICIONES = {
-  laliga: { codigo: 'PD', nombre: 'LaLiga', pais: 'ES' },
-  'premier-league': { codigo: 'PL', nombre: 'Premier League', pais: 'GB' },
-  bundesliga: { codigo: 'BL1', nombre: 'Bundesliga', pais: 'DE' },
-  'serie-a': { codigo: 'SA', nombre: 'Serie A', pais: 'IT' },
-  'ligue-1': { codigo: 'FL1', nombre: 'Ligue 1', pais: 'FR' },
+  laliga: { codigo: 'PD', nombre: 'LaLiga', pais: 'ES', fases: LIGA },
+  'premier-league': { codigo: 'PL', nombre: 'Premier League', pais: 'GB', fases: LIGA },
+  bundesliga: { codigo: 'BL1', nombre: 'Bundesliga', pais: 'DE', fases: LIGA },
+  'serie-a': { codigo: 'SA', nombre: 'Serie A', pais: 'IT', fases: LIGA },
+  'ligue-1': { codigo: 'FL1', nombre: 'Ligue 1', pais: 'FR', fases: LIGA },
+  'champions-league': {
+    codigo: 'CL',
+    nombre: 'Champions League',
+    fases: ['LEAGUE_STAGE', 'PLAYOFFS', 'LAST_16', 'QUARTER_FINALS', 'SEMI_FINALS', 'FINAL'],
+    idaYVuelta: ['PLAYOFFS', 'LAST_16', 'QUARTER_FINALS', 'SEMI_FINALS'],
+  },
 }
+
+// El id de cada fase tampoco se cambia
+const FASES = {
+  REGULAR_SEASON: { id: 'liga', nombre: 'Liga', tipo: 'liga' },
+  LEAGUE_STAGE: { id: 'fase-liga', nombre: 'Fase de liga', tipo: 'liga' },
+  PLAYOFFS: { id: 'play-off', nombre: 'Play-off', tipo: 'eliminatoria' },
+  LAST_16: { id: 'octavos', nombre: 'Octavos de final', tipo: 'eliminatoria' },
+  QUARTER_FINALS: { id: 'cuartos', nombre: 'Cuartos de final', tipo: 'eliminatoria' },
+  SEMI_FINALS: { id: 'semifinales', nombre: 'Semifinales', tipo: 'eliminatoria' },
+  FINAL: { id: 'final', nombre: 'Final', tipo: 'eliminatoria' },
+}
+
+const FASE_PREVIA = /^(PRELIMINARY_ROUND|QUALIFICATION|PLAYOFF_ROUND)/
 
 const ESTADOS = {
   SCHEDULED: 'programado',
   TIMED: 'programado',
   IN_PLAY: 'en_juego',
   PAUSED: 'en_juego',
+  EXTRA_TIME: 'en_juego',
+  PENALTY_SHOOTOUT: 'en_juego',
   FINISHED: 'terminado',
   AWARDED: 'terminado',
   SUSPENDED: 'suspendido',
@@ -30,43 +54,95 @@ const formatoDia = new Intl.DateTimeFormat('en-CA', {
 })
 const diaEnEspana = (utc) => formatoDia.format(new Date(utc))
 
-function convertirPartido(m, estadios) {
-  const estado = ESTADOS[m.status]
-  if (!estado) throw new Error(`Partido ${m.id}: estado desconocido «${m.status}»`)
-  if (m.stage !== 'REGULAR_SEASON') throw new Error(`Partido ${m.id}: fase todavía no preparada «${m.stage}»`)
+const porFecha = (a, b) => (a.utcDate ?? '').localeCompare(b.utcDate ?? '') || a.id - b.id
 
-  const { home, away } = m.score?.fullTime ?? {}
-  const conResultado = home != null && away != null && ['terminado', 'en_juego', 'suspendido'].includes(estado)
-  // SCHEDULED y POSTPONED traen un día orientativo y una hora que no vale
-  const conHora = !['SCHEDULED', 'POSTPONED'].includes(m.status)
+// Quita las rondas previas. La API llama PLAYOFFS tanto al play-off de agosto como al de febrero.
+function sinFasePrevia(matches) {
+  const inicioLiga = matches.filter((m) => m.stage === 'LEAGUE_STAGE' && m.utcDate).map((m) => m.utcDate).sort()[0]
+  return matches.filter((m) => !FASE_PREVIA.test(m.stage)
+    && !(m.stage === 'PLAYOFFS' && inicioLiga && m.utcDate && m.utcDate < inicioLiga))
+}
 
+// Une los partidos de una misma eliminatoria: id del partido -> cruce, y si es ida o vuelta
+function buscarCruces(matches, idaYVuelta) {
+  const cruces = new Map()
+  const parejas = new Map()
+  for (const m of matches) {
+    if (FASES[m.stage].tipo !== 'eliminatoria') continue
+    if (!idaYVuelta.includes(m.stage)) {
+      cruces.set(m.id, { cruce: `${FASES[m.stage].id}-${m.id}` })
+    } else if (m.homeTeam?.id && m.awayTeam?.id) {
+      const pareja = [m.stage, ...[m.homeTeam.id, m.awayTeam.id].sort((a, b) => a - b)].join('-')
+      parejas.set(pareja, [...(parejas.get(pareja) ?? []), m])
+    }
+  }
+  for (const partidos of parejas.values()) {
+    if (partidos.length !== 2) continue // aún falta uno de los dos
+    const [ida, vuelta] = partidos.sort(porFecha)
+    const cruce = `${FASES[ida.stage].id}-${ida.id}`
+    cruces.set(ida.id, { cruce, ida_vuelta: 'ida' })
+    cruces.set(vuelta.id, { cruce, ida_vuelta: 'vuelta' })
+  }
+  return cruces
+}
+
+// En la API, fullTime también suma los goles de la tanda de penaltis
+function convertirResultado({ duration, fullTime, regularTime, extraTime, penalties }) {
+  const tanda = duration === 'PENALTY_SHOOTOUT' && penalties?.home != null && penalties?.away != null
+  const goles = (lado) => {
+    if (!tanda) return fullTime[lado]
+    if (regularTime?.[lado] != null) return regularTime[lado] + (extraTime?.[lado] ?? 0)
+    return fullTime[lado] - penalties[lado]
+  }
   return {
-    id: String(m.id),
-    fase: 'liga',
-    jornada: m.matchday ?? undefined,
-    local: aId(m.homeTeam.name),
-    visitante: aId(m.awayTeam.name),
-    ...(m.utcDate && (conHora ? { comienzo: m.utcDate } : { fecha: diaEnEspana(m.utcDate) })),
-    // A veces el final llega unos minutos antes que el resultado
-    estado: estado === 'terminado' && !conResultado ? 'en_juego' : estado,
-    resultado: conResultado ? [home, away] : undefined,
-    estadio: m.venue ?? estadios.get(m.homeTeam.id) ?? undefined,
+    resultado: [goles('home'), goles('away')],
+    prorroga: ['EXTRA_TIME', 'PENALTY_SHOOTOUT'].includes(duration) || undefined,
+    penaltis: tanda ? [penalties.home, penalties.away] : undefined,
   }
 }
 
-export function convertirLiga(id, { matches, competition }, { teams = [] }) {
-  const { codigo, nombre, pais } = COMPETICIONES[id]
-  if (!matches?.length) throw new Error('La API no ha devuelto partidos de esta temporada')
+function convertirPartido(m, { estadios, cruces }) {
+  const estado = ESTADOS[m.status]
+  if (!estado) throw new Error(`Partido ${m.id}: estado desconocido «${m.status}»`)
+  const fase = FASES[m.stage]
+
+  const conResultado = m.score?.fullTime?.home != null && m.score.fullTime.away != null
+    && ['terminado', 'en_juego', 'suspendido'].includes(estado)
+  // SCHEDULED y POSTPONED traen un día orientativo y una hora que no vale
+  const conHora = !['SCHEDULED', 'POSTPONED'].includes(m.status)
+  // La final es en campo neutral: no vale el estadio del local
+  const estadioLocal = m.stage === 'FINAL' ? undefined : estadios.get(m.homeTeam?.id)
+
+  return {
+    id: String(m.id),
+    fase: fase.id,
+    jornada: fase.tipo === 'liga' ? m.matchday ?? undefined : undefined,
+    local: m.homeTeam?.name ? aId(m.homeTeam.name) : undefined,
+    visitante: m.awayTeam?.name ? aId(m.awayTeam.name) : undefined,
+    ...cruces.get(m.id),
+    ...(m.utcDate && (conHora ? { comienzo: m.utcDate } : { fecha: diaEnEspana(m.utcDate) })),
+    // A veces el final llega unos minutos antes que el resultado
+    estado: estado === 'terminado' && !conResultado ? 'en_juego' : estado,
+    ...(conResultado && convertirResultado(m.score)),
+    estadio: m.venue ?? estadioLocal ?? undefined,
+  }
+}
+
+export function convertir(id, { matches: todos, competition }, { teams = [] }) {
+  const { codigo, nombre, pais, fases, idaYVuelta = [] } = COMPETICIONES[id]
+  const matches = sinFasePrevia(todos ?? [])
+  if (!matches.length) throw new Error('La API no ha devuelto partidos de esta temporada')
+
+  const ajeno = matches.find((m) => !fases.includes(m.stage))
+  if (ajeno) throw new Error(`Partido ${ajeno.id}: fase no prevista «${ajeno.stage}»`)
 
   const { startDate, endDate } = matches[0].season
-  const dias = matches.filter((m) => m.utcDate).map((m) => diaEnEspana(m.utcDate))
-  const [inicio] = [startDate, ...dias].sort()
-  const fin = [endDate, ...dias].sort().at(-1)
+  const dias = matches.filter((m) => m.utcDate).map((m) => diaEnEspana(m.utcDate)).sort()
   const [a, b] = [startDate.slice(0, 4), endDate.slice(0, 4)]
 
   const equipos = new Map()
   for (const equipo of matches.flatMap((m) => [m.homeTeam, m.awayTeam])) {
-    if (!equipo?.name) throw new Error('La API ha devuelto un partido de liga sin equipo')
+    if (!equipo?.name) continue
     equipos.set(equipo.id, {
       id: aId(equipo.name),
       id_fuente: String(equipo.id),
@@ -76,13 +152,22 @@ export function convertirLiga(id, { matches, competition }, { teams = [] }) {
     })
   }
 
-  const estadios = new Map(teams.map((equipo) => [equipo.id, equipo.venue]))
+  const contexto = {
+    estadios: new Map(teams.map((equipo) => [equipo.id, equipo.venue])),
+    cruces: buscarCruces(matches, idaYVuelta),
+  }
   return {
     fuente: 'football-data',
     competicion: { id, nombre, tipo: 'clubes', pais, escudo: competition?.emblem ?? undefined },
-    temporada: { nombre: a === b ? a : `${a}/${b.slice(2)}`, inicio, fin, codigo_fuente: codigo },
-    fases: [{ id: 'liga', nombre: 'Liga', tipo: 'liga' }],
+    temporada: {
+      nombre: a === b ? a : `${a}/${b.slice(2)}`,
+      inicio: dias[0] ?? startDate,
+      fin: [endDate, ...dias].sort().at(-1),
+      codigo_fuente: codigo,
+    },
+    // Todas, aunque alguna no tenga partidos todavía
+    fases: fases.map((fase) => FASES[fase]),
     equipos: [...equipos.values()],
-    partidos: matches.map((m) => convertirPartido(m, estadios)),
+    partidos: matches.map((m) => convertirPartido(m, contexto)),
   }
 }
