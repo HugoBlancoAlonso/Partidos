@@ -2,15 +2,25 @@ name: Base de datos
 
 on:
   pull_request:
-    paths: ['supabase/**', '.github/workflows/base-de-datos.yml']
+    paths: ['supabase/**', 'scripts/**', '.github/workflows/base-de-datos.yml']
   push:
     branches: [main]
-    paths: ['supabase/**']
+    paths: ['supabase/**', 'scripts/**']
 
 permissions:
   contents: read
 
 jobs:
+  importador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm test
+
   pruebas:
     runs-on: ubuntu-latest
     timeout-minutes: 15
