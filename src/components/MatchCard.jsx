@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { getFlagUrl, isRealTeam as isRealCountry } from '../data/countryFlags';
 import { getBadgeUrl, isRealTeam as isRealClub } from '../data/teamBadges';
+import { parseMatchDate, parseMatchTime, UNDEFINED_DATE_LABEL } from '../utils/matchDate';
 import './MatchCard.css';
 
 export default function MatchCard({ match, isWatched, onToggleWatched }) {
@@ -15,14 +16,17 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
   const localIsReal = isRealCountry(localName) || isRealClub(localName);
   const visitIsReal = isRealCountry(visitName) || isRealClub(visitName);
 
-  // Formatear fecha
-  const formatDate = (dateStr) => {
-    const date = new Date(dateStr + 'T00:00:00');
-    return date.toLocaleDateString('es-ES', {
+  // Formatear fecha y hora
+  const formatDateTime = () => {
+    const date = parseMatchDate(match.fecha);
+    if (!date) return UNDEFINED_DATE_LABEL;
+    const day = date.toLocaleDateString('es-ES', {
       weekday: 'short',
       day: 'numeric',
       month: 'short',
     });
+    const time = parseMatchTime(match.hora_espana);
+    return `${day} · ${time ? `${time}h` : 'hora por definir'}`;
   };
 
   let hasPassed = false;
@@ -109,7 +113,7 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
         <div className="match-card__detail-row">
           <span className="match-card__detail-icon">📅</span>
           <span className="match-card__detail-text">
-            {formatDate(match.fecha)} · {match.hora_espana}h
+            {formatDateTime()}
           </span>
         </div>
         <div className="match-card__detail-row">

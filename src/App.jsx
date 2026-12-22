@@ -11,6 +11,7 @@ import Profile from './components/Profile';
 import AdminCompetitions from './components/AdminCompetitions';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import LegalNotice from './components/LegalNotice';
+import { parseMatchDate } from './utils/matchDate';
 import './App.css';
 
 // Componente Wrapper para extraer ID de la URL y renderizar MatchList
@@ -243,10 +244,12 @@ function App() {
 
     const matchIds = compMatches.map(m => m.id);
     
-    // Calcular última fecha para saber si está finalizada
-    const dates = compMatches.map(m => m.fecha).filter(Boolean);
-    dates.sort((a, b) => new Date(b) - new Date(a));
-    const ultima_fecha = dates.length > 0 ? dates[0] : null;
+    // Calcular última fecha para saber si está finalizada.
+    // Si queda algún partido sin fecha, todavía no ha terminado.
+    const hasUndefinedDate = compMatches.some(m => !parseMatchDate(m.fecha));
+    const ultima_fecha = hasUndefinedDate
+      ? null
+      : compMatches.reduce((last, m) => (!last || m.fecha > last ? m.fecha : last), null);
 
     return {
       ...comp,
