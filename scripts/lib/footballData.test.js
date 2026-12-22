@@ -128,3 +128,10 @@ test('letras que no son del español', () => {
   const { equipos } = convertir({ homeTeam: { id: 1, name: 'FK Bodø/Glimt' }, awayTeam: { id: 2, name: 'ŠK Slovan Bratislava' } })
   assert.deepEqual(equipos.map((e) => e.id), ['fk-bodo-glimt', 'sk-slovan-bratislava'])
 })
+
+test('colores de los clubes', () => {
+  const colores = (clubColors) => convertirDatos('laliga', { matches: [partido()] }, { teams: [{ id: 81, clubColors }] }).equipos[0].colores
+  assert.deepEqual(colores('Red / Navy Blue / Orange'), ['#c8102e', '#1e3a8a'])
+  assert.deepEqual(colores('White / Turquesa'), ['#ffffff'])
+  assert.equal(colores(null), undefined)
+})

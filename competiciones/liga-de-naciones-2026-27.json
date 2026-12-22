@@ -10,11 +10,11 @@
   ],
 
   "equipos": [
-    { "id": "croacia", "nombre": "Croacia", "pais": "HR" },
-    { "id": "espana", "nombre": "España", "pais": "ES" },
-    { "id": "francia", "nombre": "Francia", "pais": "FR" },
-    { "id": "inglaterra", "nombre": "Inglaterra", "pais": "GB-ENG" },
-    { "id": "republica-checa", "nombre": "República Checa", "pais": "CZ" }
+    { "id": "croacia", "nombre": "Croacia", "pais": "HR", "colores": ["#c8102e", "#ffffff"] },
+    { "id": "espana", "nombre": "España", "pais": "ES", "colores": ["#c8102e", "#facc15"] },
+    { "id": "francia", "nombre": "Francia", "pais": "FR", "colores": ["#1e3a8a", "#ffffff"] },
+    { "id": "inglaterra", "nombre": "Inglaterra", "pais": "GB-ENG", "colores": ["#ffffff", "#c8102e"] },
+    { "id": "republica-checa", "nombre": "República Checa", "pais": "CZ", "colores": ["#c8102e", "#1d4ed8"] }
   ],
 
   "partidos": [

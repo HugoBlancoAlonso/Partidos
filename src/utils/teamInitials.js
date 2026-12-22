@@ -18,7 +18,15 @@ export function teamInitials(name) {
   return text.toUpperCase()
 }
 
-// Siempre el mismo color para el mismo equipo
+// Letras negras o blancas, las que mejor se lean sobre ese fondo
+export function textColor(background) {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(background.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#111111' : '#ffffff'
+}
+
+// Para los equipos sin colores conocidos: siempre el mismo color para el mismo equipo
 export function teamColor(name) {
   let hash = 0
   for (const char of name) hash = (hash * 31 + char.codePointAt(0)) >>> 0

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import TeamBadge from './TeamBadge';
 import { getFlagUrl } from '../data/countryFlags';
+import { getTeamColors } from '../data/teamColors';
 import { parseMatchDate, parseMatchTime, UNDEFINED_DATE_LABEL } from '../utils/matchDate';
 import './MatchCard.css';
 
@@ -51,7 +52,7 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
         <div className="match-card__teams">
           {/* Equipo local */}
           <div className="match-card__team">
-            <TeamBadge name={localTeam} image={getFlagUrl(localTeam)} isFlag />
+            <TeamBadge name={localTeam} image={getFlagUrl(localTeam)} colors={getTeamColors(localTeam)} isFlag />
             <span className="match-card__team-name">{localTeam ?? UNDEFINED_TEAM}</span>
           </div>
 
@@ -60,7 +61,7 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
           {/* Equipo visitante */}
           <div className="match-card__team match-card__team--away">
             <span className="match-card__team-name">{visitTeam ?? UNDEFINED_TEAM}</span>
-            <TeamBadge name={visitTeam} image={getFlagUrl(visitTeam)} isFlag />
+            <TeamBadge name={visitTeam} image={getFlagUrl(visitTeam)} colors={getTeamColors(visitTeam)} isFlag />
           </div>
         </div>
 
