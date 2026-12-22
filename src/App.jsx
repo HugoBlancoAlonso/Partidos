@@ -231,8 +231,8 @@ function App() {
         const parentMatches = dbMatches.filter(m => m.competition_id === parentComp.id);
         // Filtrar por el equipo
         compMatches = parentMatches.filter(m => 
-          m.equipo_local.toLowerCase().includes(teamName.toLowerCase()) || 
-          m.equipo_visitante.toLowerCase().includes(teamName.toLowerCase())
+          (m.equipo_local || '').toLowerCase().includes(teamName.toLowerCase()) || 
+          (m.equipo_visitante || '').toLowerCase().includes(teamName.toLowerCase())
         );
         console.log(`Partidos filtrados para el equipo:`, compMatches.length);
         isVirtual = true;

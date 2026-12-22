@@ -4,30 +4,33 @@ import './Menu.css';
 
 export default function Explore({ competitions, followedIds, user, onFollowedChange }) {
   const [loadingId, setLoadingId] = useState(null);
+  const [errorId, setErrorId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   const handleFollowToggle = async (comp) => {
     const isFollowing = followedIds.includes(comp.id);
     setLoadingId(comp.id);
+    setErrorId(null);
 
-    try {
-      if (isFollowing) {
-        await supabase
+    // Supabase no lanza excepciones: el fallo llega en "error"
+    const { error } = isFollowing
+      ? await supabase
           .from('user_competitions')
           .delete()
           .eq('user_id', user.id)
-          .eq('competition_id', comp.id);
-      } else {
-        await supabase
+          .eq('competition_id', comp.id)
+      : await supabase
           .from('user_competitions')
           .insert({
             user_id: user.id,
             competition_id: comp.id
           });
-      }
-      onFollowedChange();
-    } catch (error) {
+
+    if (error) {
       console.error("Error al actualizar estado de seguimiento", error);
+      setErrorId(comp.id);
+    } else {
+      onFollowedChange();
     }
     setLoadingId(null);
   };
@@ -99,6 +102,11 @@ export default function Explore({ competitions, followedIds, user, onFollowedCha
                   <p className="menu__tournament-location" style={{ marginBottom: 0, fontSize: '0.85rem' }}>
                     {comp.id === 'mundial2026' ? '🇺🇸 USA · 🇲🇽 MX · 🇨🇦 CAN' : '📍 ' + comp.name}
                   </p>
+                  {errorId === comp.id && (
+                    <p className="action-error" role="alert">
+                      No se ha podido guardar. Inténtalo de nuevo.
+                    </p>
+                  )}
                 </div>
               </div>
 

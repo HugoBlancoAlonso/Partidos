@@ -6,25 +6,30 @@ import './MatchList.css';
 export default function MatchList({ competition, matches = [], watchedCount, isWatched, onToggleWatched, onBack, theme, onToggleTheme, user, onUnfollow }) {
   const [activeTab, setActiveTab] = useState('grupos');
   const [loadingUnfollow, setLoadingUnfollow] = useState(false);
+  const [unfollowError, setUnfollowError] = useState(false);
 
   const handleUnfollow = async () => {
     if (!window.confirm(`¿Dejar de seguir ${competition.name}?`)) return;
     setLoadingUnfollow(true);
-    try {
-      if (user) {
-        await supabase
-          .from('user_competitions')
-          .delete()
-          .eq('user_id', user.id)
-          .eq('competition_id', competition.id);
-        
-        if (onUnfollow) onUnfollow();
-      }
-      onBack();
-    } catch (error) {
-      console.error("Error unfollowing", error);
-    }
+    setUnfollowError(false);
+
+    // Supabase no lanza excepciones: el fallo llega en "error"
+    const { error } = await supabase
+      .from('user_competitions')
+      .delete()
+      .eq('user_id', user.id)
+      .eq('competition_id', competition.id);
+
     setLoadingUnfollow(false);
+
+    if (error) {
+      console.error("Error al dejar de seguir", error);
+      setUnfollowError(true);
+      return;
+    }
+
+    if (onUnfollow) onUnfollow();
+    onBack();
   };
   
   const totalMatches = competition.total_partidos;
@@ -125,6 +130,11 @@ export default function MatchList({ competition, matches = [], watchedCount, isW
           <div className="match-list__header-text" style={{ flex: 1 }}>
             <h1 className="match-list__title">{competition.name}</h1>
             <p className="match-list__subtitle">{watchedCount} de {totalMatches} partidos vistos</p>
+            {unfollowError && (
+              <p className="action-error" role="alert" style={{ width: '100%' }}>
+                No se ha podido dejar de seguir. Inténtalo de nuevo.
+              </p>
+            )}
           </div>
           
           <button 
