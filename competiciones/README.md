@@ -17,7 +17,11 @@ Sus eliminatorias se crean desde el principio como huecos sin equipos, para que 
 
 GitHub actualiza cada día todas las competiciones que vienen de la API (`.github/workflows/actualizar-partidos.yml`). Al guardar una nueva, por ejemplo con `npm run actualizar -- premier-league`, se incluye sola desde el día siguiente. Las escritas a mano no se tocan.
 
-También se puede lanzar desde **Actions > Actualizar partidos > Run workflow**. Necesita tres secretos en **Settings > Secrets and variables > Actions**: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` y `FOOTBALL_API_KEY`.
+También se puede lanzar desde **Actions > Actualizar partidos > Run workflow**. **Si falla, llega un correo:** se abre una incidencia en GitHub que menciona al dueño del repositorio y explica qué ha pasado. Se cierra sola cuando la actualización vuelve a funcionar. Para probar el aviso, marca **Simular un fallo** al lanzarla a mano.
+
+Cada importación queda apuntada en la tabla `import_log`: fecha, competición, qué cambió y el error si lo hubo.
+
+Necesita tres secretos en **Settings > Secrets and variables > Actions**: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` y `FOOTBALL_API_KEY`.
 
 Con `--probar` no se guarda nada. Las competiciones disponibles están en `scripts/lib/footballData.js`. Hace falta la configuración de más abajo y `FOOTBALL_API_KEY` en `.env`.
 

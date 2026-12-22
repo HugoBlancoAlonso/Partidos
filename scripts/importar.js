@@ -1,7 +1,7 @@
 // Importa una competición desde un archivo. Guía: competiciones/README.md
 import { readFileSync } from 'node:fs'
 import { avisar, cargarEntorno, Fallo, leerArgumentos } from './lib/consola.js'
-import { guardar } from './lib/guardar.js'
+import { guardar, registrar } from './lib/guardar.js'
 
 function leer(archivo) {
   try {
@@ -19,7 +19,15 @@ try {
     throw new Fallo('Uso: npm run importar -- competiciones/archivo.json [--probar]')
   }
   cargarEntorno()
-  await guardar(leer(archivo), { probar })
+  const datos = leer(archivo)
+  const id = datos.competicion?.id ?? archivo
+  try {
+    const summary = await guardar(datos, { probar })
+    if (!probar) await registrar(id, { summary })
+  } catch (error) {
+    if (!probar) await registrar(id, { error })
+    throw error
+  }
 } catch (error) {
   avisar(error)
 }

@@ -30,6 +30,7 @@ async function pedir(ruta, opciones) {
     throw new Fallo(`No se ha podido conectar con Supabase: ${error.cause?.message ?? error.message}`)
   }
 
+  if (respuesta.status === 201) return null // guardado, sin respuesta
   const datos = await respuesta.json().catch(() => ({}))
   if (respuesta.ok) return datos
   if (respuesta.status === 401) throw new Fallo('Supabase no acepta la clave SUPABASE_SECRET_KEY.')
@@ -42,6 +43,18 @@ async function pedir(ruta, opciones) {
 export async function competicionesDeLaApi() {
   const filas = await pedir('competitions?select=slug,seasons!inner(source)&seasons.source=eq.football-data&order=id')
   return filas.map((fila) => fila.slug)
+}
+
+// Apunta en la base cómo ha ido una importación. Si no se puede, se avisa pero no se da por fallida.
+export async function registrar(competition, { summary = null, error = null }) {
+  try {
+    await pedir('import_log', {
+      method: 'POST',
+      body: JSON.stringify({ competition, ok: !error, summary, error: error?.message ?? null }),
+    })
+  } catch (fallo) {
+    console.warn(`⚠ No se ha podido apuntar en el registro: ${fallo.message}`)
+  }
 }
 
 // Envía una temporada al importador de la base y enseña el resultado
@@ -65,4 +78,5 @@ export async function guardar(datos, { probar }) {
     console.log(`  ⚠ Siguen en la base pero ya no vienen: ${r.no_estan_en_el_archivo.join(', ')}`)
   }
   console.log(probar ? '\n✓ Prueba correcta. No se ha guardado nada.\n' : '\n✓ Guardado.\n')
+  return r
 }

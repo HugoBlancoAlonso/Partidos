@@ -2,7 +2,7 @@
 import { setTimeout as esperar } from 'node:timers/promises'
 import { avisar, cargarEntorno, Fallo, leerArgumentos } from './lib/consola.js'
 import { COMPETICIONES, convertir } from './lib/footballData.js'
-import { competicionesDeLaApi, guardar } from './lib/guardar.js'
+import { competicionesDeLaApi, guardar, registrar } from './lib/guardar.js'
 
 // Cada competición son 2 peticiones y la API permite 10 por minuto
 const PAUSA = 15_000
@@ -52,10 +52,10 @@ async function actualizar(id, opciones) {
   }
   if (!datos) {
     console.log('\nDe la temporada nueva solo se han publicado las rondas previas. No hay nada que guardar todavía.')
-    return
+    return null
   }
   resumir(datos)
-  await guardar(datos, opciones)
+  return guardar(datos, opciones)
 }
 
 try {
@@ -74,9 +74,11 @@ try {
     if (ids.length > 1) console.log(`\n──── ${id} ────`)
     try {
       if (!COMPETICIONES[id]) throw new Fallo(`Falta «${id}» en scripts/lib/footballData.js`)
-      await actualizar(id, { probar })
+      const summary = await actualizar(id, { probar })
+      if (!probar) await registrar(id, { summary })
     } catch (error) {
       avisar(error) // sigue con las demás y al final termina en error
+      if (!probar) await registrar(id, { error })
     }
   }
 } catch (error) {
