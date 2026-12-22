@@ -42,6 +42,7 @@ export async function guardar(datos, { probar }) {
   console.log(`  Partidos nuevos:       ${r.nuevos}`)
   console.log(`  Partidos actualizados: ${r.actualizados}`)
   console.log(`  Partidos sin cambios:  ${r.sin_cambios}`)
+  if (r.huecos_quitados) console.log(`  Huecos sustituidos:    ${r.huecos_quitados}`)
   if (r.equipos_nuevos.length) {
     console.log(`  Equipos nuevos (${r.equipos_nuevos.length}): ${r.equipos_nuevos.join(', ')}`)
   }

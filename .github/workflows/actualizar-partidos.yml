@@ -1,0 +1,31 @@
+name: Actualizar partidos
+
+on:
+  schedule:
+    - cron: '17 5 * * *' # cada día a las 5:17 UTC: 6:17 en España en invierno y 7:17 en verano
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: actualizar-partidos
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      FOOTBALL_API_KEY: ${{ secrets.FOOTBALL_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: LaLiga
+        run: npm run actualizar -- laliga
+      - name: Champions
+        if: ${{ !cancelled() }} # aunque falle la anterior
+        run: npm run actualizar -- champions-league

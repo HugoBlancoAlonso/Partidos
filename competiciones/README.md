@@ -11,6 +11,12 @@ npm run actualizar -- laliga
 
 La Champions es `champions-league`. Se guarda desde la fase de liga: las rondas previas de verano no.
 
+Sus eliminatorias se crean desde el principio como huecos sin equipos, para que el total sea correcto. Cuando la API publica un partido, ocupa el sitio de un hueco. Cada temporada hay que añadir sus fechas en `scripts/lib/footballData.js`.
+
+### Actualización automática
+
+GitHub actualiza LaLiga y la Champions cada día (`.github/workflows/actualizar-partidos.yml`). También se puede lanzar desde **Actions > Actualizar partidos > Run workflow**. Necesita tres secretos en **Settings > Secrets and variables > Actions**: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` y `FOOTBALL_API_KEY`.
+
 Con `--probar` no se guarda nada. Las competiciones disponibles están en `scripts/lib/footballData.js`. Hace falta la configuración de más abajo y `FOOTBALL_API_KEY` en `.env`.
 
 ## Si se escribe a mano
@@ -100,5 +106,5 @@ Si el equipo ya existe, no se le cambia el nombre.
 
 ## Qué no hace
 
-- No borra. Si quitas un partido del archivo, avisa de que sigue en la base.
+- No borra partidos reales. Si quitas un partido del archivo, avisa de que sigue en la base.
 - No coloca aún a los clasificados en la siguiente ronda. Eso es el paso 4.7 de la ruta.

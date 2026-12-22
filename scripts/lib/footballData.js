@@ -15,6 +15,18 @@ export const COMPETICIONES = {
     nombre: 'Champions League',
     fases: ['LEAGUE_STAGE', 'PLAYOFFS', 'LAST_16', 'QUARTER_FINALS', 'SEMI_FINALS', 'FINAL'],
     idaYVuelta: ['PLAYOFFS', 'LAST_16', 'QUARTER_FINALS', 'SEMI_FINALS'],
+    // La API no publica las eliminatorias hasta el sorteo. Mientras, se crean huecos con el
+    // primer día posible de la ida y de la vuelta. Cada temporada hay que añadir sus fechas.
+    cruces: { PLAYOFFS: 8, LAST_16: 8, QUARTER_FINALS: 4, SEMI_FINALS: 2, FINAL: 1 },
+    calendario: {
+      '2026/27': {
+        PLAYOFFS: ['2027-02-16', '2027-02-23'],
+        LAST_16: ['2027-03-09', '2027-03-16'],
+        QUARTER_FINALS: ['2027-04-06', '2027-04-13'],
+        SEMI_FINALS: ['2027-04-27', '2027-05-04'],
+        FINAL: ['2027-06-05'],
+      },
+    },
   },
 }
 
@@ -45,9 +57,12 @@ const ESTADOS = {
   CANCELLED: 'cancelado',
 }
 
+const LETRAS = { ø: 'o', ł: 'l', đ: 'd', ß: 'ss', æ: 'ae', œ: 'oe', ı: 'i' } // normalize no las separa
+
 const aId = (nombre) => nombre
   .normalize('NFD').replace(/\p{Diacritic}/gu, '')
-  .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  .toLowerCase().replace(/[øłđßæœı]/g, (letra) => LETRAS[letra])
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 const formatoDia = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -84,6 +99,22 @@ function buscarCruces(matches, idaYVuelta) {
     cruces.set(vuelta.id, { cruce, ida_vuelta: 'vuelta' })
   }
   return cruces
+}
+
+// Los partidos que faltan por publicar en cada eliminatoria
+function crearHuecos(matches, cruces, calendario) {
+  return Object.entries(calendario).flatMap(([stage, dias]) => {
+    const { id } = FASES[stage]
+    const reales = matches.filter((m) => m.stage === stage)
+    const esVuelta = (m) => dias.length === 2 && m.utcDate && diaEnEspana(m.utcDate) >= dias[1]
+    const huecos = dias.flatMap((fecha, i) => {
+      const publicados = reales.filter((m) => Boolean(esVuelta(m)) === (i === 1)).length
+      const vuelta = dias.length === 1 ? '' : ['-ida', '-vuelta'][i]
+      return Array.from({ length: cruces[stage] }, (_, n) => ({ id: `hueco-${id}${vuelta}-${n + 1}`, fase: id, fecha }))
+        .slice(publicados)
+    })
+    return huecos.slice(0, Math.max(0, cruces[stage] * dias.length - reales.length))
+  })
 }
 
 // En la API, fullTime también suma los goles de la tanda de penaltis
@@ -128,17 +159,27 @@ function convertirPartido(m, { estadios, cruces }) {
   }
 }
 
+// Devuelve null si de la temporada nueva solo están las rondas previas
 export function convertir(id, { matches: todos, competition }, { teams = [] }) {
-  const { codigo, nombre, pais, fases, idaYVuelta = [] } = COMPETICIONES[id]
-  const matches = sinFasePrevia(todos ?? [])
-  if (!matches.length) throw new Error('La API no ha devuelto partidos de esta temporada')
+  const { codigo, nombre, pais, fases, idaYVuelta = [], cruces, calendario } = COMPETICIONES[id]
+  if (!todos?.length) throw new Error('La API no ha devuelto partidos de esta temporada')
+  const matches = sinFasePrevia(todos)
+  if (!matches.length) return null
 
   const ajeno = matches.find((m) => !fases.includes(m.stage))
   if (ajeno) throw new Error(`Partido ${ajeno.id}: fase no prevista «${ajeno.stage}»`)
 
   const { startDate, endDate } = matches[0].season
-  const dias = matches.filter((m) => m.utcDate).map((m) => diaEnEspana(m.utcDate)).sort()
   const [a, b] = [startDate.slice(0, 4), endDate.slice(0, 4)]
+  const temporada = a === b ? a : `${a}/${b.slice(2)}`
+  if (calendario && !calendario[temporada]) {
+    throw new Error(`Falta el calendario de eliminatorias de ${temporada} en scripts/lib/footballData.js`)
+  }
+  const huecos = calendario ? crearHuecos(matches, cruces, calendario[temporada]) : []
+  const dias = [
+    ...matches.filter((m) => m.utcDate).map((m) => diaEnEspana(m.utcDate)),
+    ...Object.values(calendario?.[temporada] ?? {}).flat(),
+  ].sort()
 
   const equipos = new Map()
   for (const equipo of matches.flatMap((m) => [m.homeTeam, m.awayTeam])) {
@@ -160,7 +201,7 @@ export function convertir(id, { matches: todos, competition }, { teams = [] }) {
     fuente: 'football-data',
     competicion: { id, nombre, tipo: 'clubes', pais, escudo: competition?.emblem ?? undefined },
     temporada: {
-      nombre: a === b ? a : `${a}/${b.slice(2)}`,
+      nombre: temporada,
       inicio: dias[0] ?? startDate,
       fin: [endDate, ...dias].sort().at(-1),
       codigo_fuente: codigo,
@@ -168,6 +209,6 @@ export function convertir(id, { matches: todos, competition }, { teams = [] }) {
     // Todas, aunque alguna no tenga partidos todavía
     fases: fases.map((fase) => FASES[fase]),
     equipos: [...equipos.values()],
-    partidos: matches.map((m) => convertirPartido(m, contexto)),
+    partidos: [...matches.map((m) => convertirPartido(m, contexto)), ...huecos],
   }
 }
