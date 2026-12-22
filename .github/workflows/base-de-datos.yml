@@ -1,0 +1,25 @@
+name: Base de datos
+
+on:
+  pull_request:
+    paths: ['supabase/**', '.github/workflows/base-de-datos.yml']
+  push:
+    branches: [main]
+    paths: ['supabase/**']
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.7.0
+      - name: Crear la base de datos desde cero
+        run: supabase db start
+      - name: Ejecutar las pruebas
+        run: supabase test db
