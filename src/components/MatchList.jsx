@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { supabase } from '../supabaseClient';
 import MatchCard from './MatchCard';
+import { compareMatchDates, parseMatchDate, UNDEFINED_DATE_LABEL } from '../utils/matchDate';
 import './MatchList.css';
 
 export default function MatchList({ competition, matches = [], watchedCount, isWatched, onToggleWatched, onBack, theme, onToggleTheme, user, onUnfollow }) {
@@ -48,12 +49,8 @@ export default function MatchList({ competition, matches = [], watchedCount, isW
   const { groupedMatches, orderedKeys } = useMemo(() => {
     const current = activeTab === 'grupos' || !hasKnockouts ? groupMatches : knockoutMatches;
     
-    // Ordenar cronológicamente (fecha y hora)
-    const sorted = [...current].sort((a, b) => {
-      const dateA = new Date(`${a.fecha || '0000-01-01'}T${a.hora_espana || '00:00'}:00`);
-      const dateB = new Date(`${b.fecha || '0000-01-01'}T${b.hora_espana || '00:00'}:00`);
-      return dateA - dateB;
-    });
+    // Ordenar cronológicamente (los partidos sin fecha van al final)
+    const sorted = [...current].sort(compareMatchDates);
 
     const sectionsMap = {};
     const sectionsKeys = [];
@@ -83,10 +80,9 @@ export default function MatchList({ competition, matches = [], watchedCount, isW
         sectionsKeys.push(sectionName);
       }
 
-      let dateKey = 'Por definir';
-      if (match.fecha) {
-        const [year, month, day] = match.fecha.split('-');
-        const dateObj = new Date(year, month - 1, day);
+      let dateKey = UNDEFINED_DATE_LABEL;
+      const dateObj = parseMatchDate(match.fecha);
+      if (dateObj) {
         const dateStr = dateObj.toLocaleDateString('es-ES', {
           weekday: 'long', day: 'numeric', month: 'long'
         });
