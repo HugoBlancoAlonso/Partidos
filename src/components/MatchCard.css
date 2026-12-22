@@ -106,23 +106,96 @@
   transform: translateX(18px);
 }
 
+/* Al abrir la tarjeta, el escudo va encima y el nombre se lee entero debajo */
+.match-card--expanded .match-card__team {
+  flex-direction: column;
+  text-align: center;
+}
+
+.match-card--expanded .match-card__team--away {
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.match-card--expanded .match-card__teams {
+  align-items: flex-start;
+}
+
+.match-card--expanded .match-card__vs {
+  line-height: 28px; /* a la altura de los escudos */
+}
+
+.match-card--expanded .match-card__team-name {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
 /* Details (expandable) */
 .match-card__details {
+  position: relative;
   max-height: 0;
   overflow: hidden;
   transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-              padding 0.35s cubic-bezier(0.4, 0, 0.2, 1),
               opacity 0.25s ease;
   opacity: 0;
-  padding: 0 var(--space-md);
-  border-top: 0px solid transparent;
+  /* El color de cada equipo entra por su lado y se apaga hacia el centro */
+  background:
+    linear-gradient(90deg, var(--home-color, transparent) 4px, transparent 4px),
+    linear-gradient(270deg, var(--away-color, transparent) 4px, transparent 4px),
+    linear-gradient(105deg, color-mix(in srgb, var(--home-color, transparent) var(--home-strength, 0%), transparent), transparent 46%),
+    linear-gradient(285deg, color-mix(in srgb, var(--away-color, transparent) var(--away-strength, 0%), transparent), transparent 46%);
 }
 
 .match-card--expanded .match-card__details {
-  max-height: 150px;
-  padding: var(--space-sm) var(--space-md) var(--space-md);
+  max-height: 320px;
   opacity: 1;
+}
+
+.match-card__details-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md) var(--space-md);
   border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.match-card__summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  min-width: 92px;
+  text-align: center;
+}
+
+.match-card__summary-value {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+
+.match-card__summary-label {
+  font-size: var(--fs-xs);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.match-card__reveal {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 var(--space-md);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-full);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .match-card__detail-row {
@@ -141,5 +214,5 @@
 
 .match-card__detail-text {
   font-size: var(--fs-sm);
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.88);
 }

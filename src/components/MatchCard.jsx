@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import MatchSummary from './MatchSummary';
 import TeamBadge from './TeamBadge';
 import { getFlagUrl } from '../data/countryFlags';
-import { getTeamColors } from '../data/teamColors';
+import { getTeamColors } from '../data/fileMatches';
+import { matchColors } from '../utils/matchColors';
 import { parseMatchDate, parseMatchTime, UNDEFINED_DATE_LABEL } from '../utils/matchDate';
 import './MatchCard.css';
 
@@ -9,11 +11,14 @@ const UNDEFINED_TEAM = 'Por definir';
 
 export default function MatchCard({ match, isWatched, onToggleWatched }) {
   const [expanded, setExpanded] = useState(false);
+  const [opened, setOpened] = useState(false); // el contenido se crea la primera vez que se abre
 
   // En eliminatorias, el equipo puede no conocerse todavía
   const teamName = (name) => (name === UNDEFINED_TEAM ? null : name);
   const localTeam = teamName(match.equipo_local);
   const visitTeam = teamName(match.equipo_visitante);
+  const localColors = getTeamColors(localTeam);
+  const visitColors = getTeamColors(visitTeam);
 
   // Formatear fecha y hora
   const formatDateTime = () => {
@@ -42,17 +47,28 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
     onToggleWatched(match.id);
   };
 
+  const tints = opened ? matchColors(localColors, visitColors) : {};
+  const tintStyle = {
+    '--home-color': tints.home?.color,
+    '--home-strength': tints.home?.strength,
+    '--away-color': tints.away?.color,
+    '--away-strength': tints.away?.strength,
+  };
+
   return (
     <div
       className={`match-card ${isWatched ? 'match-card--watched' : ''} ${expanded ? 'match-card--expanded' : ''}`}
-      onClick={() => setExpanded(!expanded)}
+      onClick={() => {
+        setOpened(true);
+        setExpanded(!expanded);
+      }}
     >
       {/* Vista principal - una línea */}
       <div className="match-card__main">
         <div className="match-card__teams">
           {/* Equipo local */}
           <div className="match-card__team">
-            <TeamBadge name={localTeam} image={getFlagUrl(localTeam)} colors={getTeamColors(localTeam)} isFlag />
+            <TeamBadge name={localTeam} image={getFlagUrl(localTeam)} colors={localColors} isFlag />
             <span className="match-card__team-name">{localTeam ?? UNDEFINED_TEAM}</span>
           </div>
 
@@ -61,7 +77,7 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
           {/* Equipo visitante */}
           <div className="match-card__team match-card__team--away">
             <span className="match-card__team-name">{visitTeam ?? UNDEFINED_TEAM}</span>
-            <TeamBadge name={visitTeam} image={getFlagUrl(visitTeam)} colors={getTeamColors(visitTeam)} isFlag />
+            <TeamBadge name={visitTeam} image={getFlagUrl(visitTeam)} colors={visitColors} isFlag />
           </div>
         </div>
 
@@ -78,25 +94,32 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
       </div>
 
       {/* Desplegable con info expandida */}
-      <div className="match-card__details">
-        <div className="match-card__detail-row">
-          <span className="match-card__detail-icon">🏆</span>
-          <span className="match-card__detail-text">{match.detalle_fase}</span>
-        </div>
-        <div className="match-card__detail-row">
-          <span className="match-card__detail-icon">📅</span>
-          <span className="match-card__detail-text">
-            {formatDateTime()}
-          </span>
-        </div>
-        <div className="match-card__detail-row">
-          <span className="match-card__detail-icon">🏟️</span>
-          <span className="match-card__detail-text">{match.estadio}</span>
-        </div>
-        <div className="match-card__detail-row">
-          <span className="match-card__detail-icon">📍</span>
-          <span className="match-card__detail-text">{match.ciudad}</span>
-        </div>
+      <div className="match-card__details" style={tintStyle} inert={!expanded}>
+        {opened && (
+          <div className="match-card__details-content">
+            <div>
+              <div className="match-card__detail-row">
+                <span className="match-card__detail-icon">🏆</span>
+                <span className="match-card__detail-text">{match.detalle_fase}</span>
+              </div>
+              <div className="match-card__detail-row">
+                <span className="match-card__detail-icon">📅</span>
+                <span className="match-card__detail-text">
+                  {formatDateTime()}
+                </span>
+              </div>
+              <div className="match-card__detail-row">
+                <span className="match-card__detail-icon">🏟️</span>
+                <span className="match-card__detail-text">{match.estadio}</span>
+              </div>
+              <div className="match-card__detail-row">
+                <span className="match-card__detail-icon">📍</span>
+                <span className="match-card__detail-text">{match.ciudad}</span>
+              </div>
+            </div>
+            <MatchSummary match={match} isWatched={isWatched} />
+          </div>
+        )}
       </div>
     </div>
   );
