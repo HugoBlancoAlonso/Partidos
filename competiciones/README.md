@@ -15,7 +15,9 @@ Sus eliminatorias se crean desde el principio como huecos sin equipos, para que 
 
 ### Actualización automática
 
-GitHub actualiza LaLiga y la Champions cada día (`.github/workflows/actualizar-partidos.yml`). También se puede lanzar desde **Actions > Actualizar partidos > Run workflow**. Necesita tres secretos en **Settings > Secrets and variables > Actions**: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` y `FOOTBALL_API_KEY`.
+GitHub actualiza cada día todas las competiciones que vienen de la API (`.github/workflows/actualizar-partidos.yml`). Al guardar una nueva, por ejemplo con `npm run actualizar -- premier-league`, se incluye sola desde el día siguiente. Las escritas a mano no se tocan.
+
+También se puede lanzar desde **Actions > Actualizar partidos > Run workflow**. Necesita tres secretos en **Settings > Secrets and variables > Actions**: `SUPABASE_URL`, `SUPABASE_SECRET_KEY` y `FOOTBALL_API_KEY`.
 
 Con `--probar` no se guarda nada. Las competiciones disponibles están en `scripts/lib/footballData.js`. Hace falta la configuración de más abajo y `FOOTBALL_API_KEY` en `.env`.
 

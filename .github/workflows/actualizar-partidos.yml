@@ -24,8 +24,5 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: LaLiga
-        run: npm run actualizar -- laliga
-      - name: Champions
-        if: ${{ !cancelled() }} # aunque falle la anterior
-        run: npm run actualizar -- champions-league
+      - name: Actualizar todas las competiciones de la API
+        run: npm run actualizar -- todas
