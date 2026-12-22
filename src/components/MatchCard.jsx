@@ -20,6 +20,10 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
   const localColors = getTeamColors(localTeam);
   const visitColors = getTeamColors(visitTeam);
 
+  // Algunos partidos antiguos traen aquí el estado de la API («FINISHED»), que no es una fase
+  const isRawStatus = /^[A-Z_]+$/.test(match.detalle_fase || '');
+  const stage = (isRawStatus ? null : match.detalle_fase) || (match.jornada ? `Jornada ${match.jornada}` : null);
+
   // Formatear fecha y hora
   const formatDateTime = () => {
     const date = parseMatchDate(match.fecha);
@@ -98,10 +102,12 @@ export default function MatchCard({ match, isWatched, onToggleWatched }) {
         {opened && (
           <div className="match-card__details-content">
             <div>
-              <div className="match-card__detail-row">
-                <span className="match-card__detail-icon">🏆</span>
-                <span className="match-card__detail-text">{match.detalle_fase}</span>
-              </div>
+              {stage && (
+                <div className="match-card__detail-row">
+                  <span className="match-card__detail-icon">🏆</span>
+                  <span className="match-card__detail-text">{stage}</span>
+                </div>
+              )}
               <div className="match-card__detail-row">
                 <span className="match-card__detail-icon">📅</span>
                 <span className="match-card__detail-text">

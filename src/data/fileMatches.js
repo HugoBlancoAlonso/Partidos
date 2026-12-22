@@ -3,6 +3,9 @@
 import nationsLeague from '../../competiciones/liga-de-naciones-2026-27.json';
 import primeraRfef from '../../competiciones/primera-rfef-2026-27.json';
 import { parseMatchDate } from '../utils/matchDate';
+import { teamColor } from '../utils/teamInitials';
+import { getFlagUrl } from './countryFlags';
+import provisionalColors from './provisionalColors';
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 const colors = new Map();
@@ -18,7 +21,12 @@ for (const { equipos, partidos } of [primeraRfef, nationsLeague]) {
   }
 }
 
-export const getTeamColors = (name) => colors.get(name);
+export function getTeamColors(name) {
+  if (!name) return undefined;
+  const known = colors.get(name) ?? provisionalColors[name];
+  // Un club sin colores conocidos usa el mismo que su escudo con iniciales
+  return known ?? (getFlagUrl(name) ? undefined : [teamColor(name)]);
+}
 
 export function getMatchResult(match) {
   const result = results.get(`${match.equipo_local}|${match.equipo_visitante}`);
