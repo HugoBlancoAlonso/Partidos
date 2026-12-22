@@ -149,6 +149,7 @@
 }
 
 .match-card--expanded .match-card__details {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
   max-height: 320px;
   opacity: 1;
 }
@@ -159,7 +160,6 @@
   justify-content: space-between;
   gap: var(--space-md);
   padding: var(--space-sm) var(--space-md) var(--space-md);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .match-card__summary {
@@ -215,4 +215,34 @@
 .match-card__detail-text {
   font-size: var(--fs-sm);
   color: rgba(255, 255, 255, 0.88);
+}
+
+/* En pantallas anchas, el partido abierto se junta en una columna centrada */
+@media (min-width: 768px) {
+  .match-card--expanded .match-card__teams {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .match-card--expanded .match-card__main {
+    padding-left: calc(var(--space-md) + 44px + var(--space-sm)); /* compensa el interruptor de la derecha */
+  }
+
+  .match-card__details-content {
+    justify-content: center;
+    gap: var(--space-2xl);
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  .match-card__details-content > * {
+    flex: 1 1 0;
+  }
+
+  .match-card__details-content > :first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding-left: var(--space-xl);
+  }
 }
