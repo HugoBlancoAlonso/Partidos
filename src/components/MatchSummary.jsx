@@ -10,16 +10,18 @@ export default function MatchSummary({ match, isWatched }) {
   if (result && !isWatched && !revealed) {
     // Sin marcar como visto, no se desvela el resultado sin pedirlo
     return (
-      <button
-        type="button"
-        className="match-card__reveal"
-        onClick={(e) => {
-          e.stopPropagation();
-          setRevealed(true);
-        }}
-      >
-        Ver resultado
-      </button>
+      <div className="match-card__summary">
+        <button
+          type="button"
+          className="match-card__reveal"
+          onClick={(e) => {
+            e.stopPropagation();
+            setRevealed(true);
+          }}
+        >
+          Ver resultado
+        </button>
+      </div>
     );
   }
 

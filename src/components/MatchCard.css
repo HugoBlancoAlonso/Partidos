@@ -216,3 +216,30 @@
   font-size: var(--fs-sm);
   color: rgba(255, 255, 255, 0.88);
 }
+
+/* En pantallas anchas, los equipos y los datos se quedan juntos en el centro */
+@media (min-width: 768px) {
+  .match-card__teams,
+  .match-card__details-content {
+    width: 100%;
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .match-card__details {
+    /* el hueco del interruptor de arriba, para que las dos partes queden alineadas */
+    padding-right: 52px;
+  }
+
+  /* Cada mitad, debajo de su equipo */
+  .match-card__details-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    justify-items: center;
+    border-top: 0;
+  }
+
+  .match-card__detail-text {
+    font-size: var(--fs-base);
+  }
+}
