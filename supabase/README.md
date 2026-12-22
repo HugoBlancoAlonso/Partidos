@@ -9,6 +9,7 @@ La estructura vive en `migrations/`. Cada archivo se aplica una sola vez y en or
 | `…_usuarios.sql` | Perfiles, qué sigue cada uno y partidos vistos |
 | `…_permisos.sql` | Quién puede leer y cambiar cada tabla |
 | `…_progreso.sql` | Temporada actual y totales para la pantalla de inicio |
+| `…_importador.sql` | Entrada de partidos, con sus comprobaciones. Guía en `competiciones/README.md` |
 
 ## Crearla en un proyecto de Supabase
 

@@ -1,0 +1,29 @@
+{
+  "competicion": { "id": "copa-ejemplo", "nombre": "Copa de ejemplo", "tipo": "clubes", "pais": "ES" },
+  "temporada": { "nombre": "2026/27", "inicio": "2026-09-01", "fin": "2027-05-30" },
+
+  "fases": [
+    { "id": "liga", "nombre": "Liga", "tipo": "liga" },
+    { "id": "semifinales", "nombre": "Semifinales", "tipo": "eliminatoria" },
+    { "id": "final", "nombre": "Final", "tipo": "eliminatoria" }
+  ],
+
+  "equipos": [
+    { "id": "atletico-robledal", "nombre": "Atlético Robledal", "nombre_corto": "Robledal" },
+    { "id": "cd-marisma", "nombre": "CD Marisma" },
+    { "id": "racing-del-paramo", "nombre": "Racing del Páramo" },
+    { "id": "union-la-vega", "nombre": "Unión La Vega" }
+  ],
+
+  "partidos": [
+    { "id": "1", "fase": "liga", "jornada": 1, "local": "atletico-robledal", "visitante": "cd-marisma", "fecha": "2026-09-06", "hora": "18:30", "estadio": "Campo del Robledal", "ciudad": "León", "estado": "terminado", "resultado": [2, 1] },
+    { "id": "2", "fase": "liga", "jornada": 1, "local": "racing-del-paramo", "visitante": "union-la-vega", "fecha": "2026-09-06" },
+    { "id": "3", "fase": "liga", "jornada": 2, "local": "cd-marisma", "visitante": "racing-del-paramo" },
+
+    { "id": "sf1-ida", "fase": "semifinales", "cruce": "SF1", "ida_vuelta": "ida", "local_texto": "1.º de la liga", "visitante_texto": "4.º de la liga" },
+    { "id": "sf1-vuelta", "fase": "semifinales", "cruce": "SF1", "ida_vuelta": "vuelta", "local_texto": "4.º de la liga", "visitante_texto": "1.º de la liga" },
+    { "id": "sf2", "fase": "semifinales", "cruce": "SF2", "local_texto": "2.º de la liga", "visitante_texto": "3.º de la liga" },
+
+    { "id": "final", "fase": "final", "cruce": "F", "local_de": "ganador:SF1", "visitante_de": "ganador:SF2", "local_texto": "Ganador semifinal 1", "visitante_texto": "Ganador semifinal 2", "fecha": "2027-05-30" }
+  ]
+}

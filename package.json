@@ -8,6 +8,7 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "importar": "node scripts/importar.js",
     "db:push": "npx supabase@3.7.0 db push --remote"
   },
   "dependencies": {
