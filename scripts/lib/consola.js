@@ -1,8 +1,11 @@
 import { existsSync } from 'node:fs'
 
-export const salir = (mensaje) => {
-  console.error(`\n✗ ${mensaje}\n`)
-  process.exit(1)
+// Un fallo que se explica con su mensaje, sin enseñar el código
+export class Fallo extends Error {}
+
+export function avisar(error) {
+  console.error(`\n✗ ${error instanceof Fallo ? error.message : error.stack}\n`)
+  process.exitCode = 1
 }
 
 // Lee los datos de conexión. Si uno está repetido, manda el primer archivo.

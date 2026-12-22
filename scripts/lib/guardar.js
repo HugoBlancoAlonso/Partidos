@@ -1,42 +1,56 @@
-import { salir } from './consola.js'
+import { Fallo } from './consola.js'
 
-// Envía una temporada al importador de la base y enseña el resultado
-export async function guardar(datos, { probar }) {
+function conexion() {
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, '')
   const clave = process.env.SUPABASE_SECRET_KEY?.trim()
   if (!url || !clave) {
-    salir('Faltan SUPABASE_URL y SUPABASE_SECRET_KEY en .env.importar. Mira competiciones/README.md.')
+    throw new Fallo('Faltan SUPABASE_URL y SUPABASE_SECRET_KEY en .env.importar. Mira competiciones/README.md.')
   }
   if (clave.startsWith('sb_publishable_')) {
-    salir('Esa clave es la pública. Hace falta la que empieza por sb_secret_.')
+    throw new Fallo('Esa clave es la pública. Hace falta la que empieza por sb_secret_.')
   }
+  return { url, clave }
+}
 
-  console.log(`\nProyecto: ${new URL(url).hostname.split('.')[0]}`)
-
+async function pedir(ruta, opciones) {
+  const { url, clave } = conexion()
   let respuesta
   try {
-    respuesta = await fetch(`${url}/rest/v1/rpc/import_season`, {
-      method: 'POST',
+    respuesta = await fetch(`${url}/rest/v1/${ruta}`, {
+      ...opciones,
       headers: {
         apikey: clave,
         // Las claves antiguas son JWT y también van aquí
         ...(clave.startsWith('ey') && { Authorization: `Bearer ${clave}` }),
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ p: datos, p_probar: probar }),
       signal: AbortSignal.timeout(60_000),
     })
   } catch (error) {
-    salir(`No se ha podido conectar con Supabase: ${error.cause?.message ?? error.message}`)
+    throw new Fallo(`No se ha podido conectar con Supabase: ${error.cause?.message ?? error.message}`)
   }
 
-  const r = await respuesta.json().catch(() => ({}))
-  if (!respuesta.ok) {
-    if (respuesta.status === 401) salir('Supabase no acepta la clave de .env.importar.')
-    if (r.code === 'PGRST202') salir('A esta base le falta el importador. Ejecuta antes: npm run db:push')
-    const detalle = r.details ? `\n  - ${r.details.split('\n').join('\n  - ')}` : ''
-    salir(`${r.message ?? `Error ${respuesta.status}`}${detalle}`)
-  }
+  const datos = await respuesta.json().catch(() => ({}))
+  if (respuesta.ok) return datos
+  if (respuesta.status === 401) throw new Fallo('Supabase no acepta la clave SUPABASE_SECRET_KEY.')
+  if (datos.code === 'PGRST202') throw new Fallo('A esta base le falta el importador. Ejecuta antes: npm run db:push')
+  const detalle = datos.details ? `\n  - ${datos.details.split('\n').join('\n  - ')}` : ''
+  throw new Fallo(`${datos.message ?? `Error ${respuesta.status}`}${detalle}`)
+}
+
+// Las competiciones guardadas que vienen de la API
+export async function competicionesDeLaApi() {
+  const filas = await pedir('competitions?select=slug,seasons!inner(source)&seasons.source=eq.football-data&order=id')
+  return filas.map((fila) => fila.slug)
+}
+
+// Envía una temporada al importador de la base y enseña el resultado
+export async function guardar(datos, { probar }) {
+  console.log(`\nProyecto: ${new URL(conexion().url).hostname.split('.')[0]}`)
+  const r = await pedir('rpc/import_season', {
+    method: 'POST',
+    body: JSON.stringify({ p: datos, p_probar: probar }),
+  })
 
   console.log(`${r.competicion} ${r.temporada}`)
   console.log(`  Partidos nuevos:       ${r.nuevos}`)
