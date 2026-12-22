@@ -1,7 +1,7 @@
 -- Pruebas del importador. Todo se deshace al terminar.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(51);
+select plan(55);
 
 -- Copa con liga, semifinal a ida y vuelta y final
 create function pg_temp.copa() returns jsonb language sql as $$ select '{
@@ -79,6 +79,15 @@ select public.import_season(jsonb_set(pg_temp.copa(), '{equipos,0,escudo}', '"/e
 select public.import_season(jsonb_set(pg_temp.copa(), '{equipos,0,escudo}', '"/escudos/alfa-nuevo.png"'));
 select public.import_season(pg_temp.copa());
 select is((select crest_url from public.teams where slug = 't-alfa'), '/escudos/alfa-nuevo.png', 'el escudo escrito a mano se puede cambiar y no se pierde');
+
+-- Colores
+select public.import_season(jsonb_set(pg_temp.copa(), '{equipos,0,colores}', '["#FFFFFF", "#c8102e"]'));
+select public.import_season(pg_temp.copa());
+select is((select colors from public.teams where slug = 't-alfa'), array['#ffffff', '#c8102e'], 'guarda los colores y no los pierde');
+select public.import_season(jsonb_set(pg_temp.copa(), '{equipos,0,colores}', '["#000000"]'));
+select is((select colors from public.teams where slug = 't-alfa'), array['#000000'], 'los escritos a mano se pueden cambiar');
+select is((select colors from public.teams where slug = 't-beta'), null, 'pueden no saberse');
+select is(pg_temp.errores(jsonb_set(pg_temp.copa(), '{equipos,0,colores}', '["rojo"]')), 'Equipo t-alfa: «colores» tiene que ser como ["#c8102e", "#ffffff"], uno o dos', 'revisa como se escriben');
 
 -- Huecos: se quitan al llegar el partido real, aunque alguien los haya marcado
 insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'ana@prueba.test');

@@ -81,6 +81,7 @@ Si el equipo ya existe, no se le cambia el nombre.
 | `nombre_corto` | `"Cultural"` | Opcional |
 | `pais` | `"ES"` | En las selecciones, sirve para poner la bandera. Inglaterra es `GB-ENG`. |
 | `escudo` | `"/escudos/cultural.png"` | Opcional. Una dirección web o una imagen de la carpeta `public/`. Sin él, la web dibuja uno con las iniciales. |
+| `colores` | `["#ffffff", "#c8102e"]` | Opcional. Uno o dos: el principal es el fondo del escudo con iniciales. |
 
 ### Partidos
 

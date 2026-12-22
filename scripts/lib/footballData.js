@@ -64,6 +64,20 @@ const aId = (nombre) => nombre
   .toLowerCase().replace(/[øłđßæœı]/g, (letra) => LETRAS[letra])
   .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
+// La API da los colores como «Red / Navy Blue / Orange»
+const COLORES = {
+  red: '#c8102e', claret: '#7b1e3a', maroon: '#7b1e3a', burgundy: '#7b1e3a', garnet: '#7b1e3a',
+  blue: '#1d4ed8', 'royal blue': '#1d4ed8', 'navy blue': '#1e3a8a', navy: '#1e3a8a', 'dark blue': '#1e3a8a',
+  'sky blue': '#7dd3fc', 'light blue': '#7dd3fc', green: '#15803d', 'dark green': '#14532d',
+  yellow: '#facc15', gold: '#d4a017', orange: '#ea580c', purple: '#6d28d9', violet: '#6d28d9', pink: '#ec4899',
+  white: '#ffffff', black: '#1a1a1a', grey: '#6b7280', gray: '#6b7280', silver: '#9ca3af', brown: '#78350f',
+}
+
+function convertirColores(clubColors) {
+  const colores = (clubColors ?? '').split('/').map((color) => COLORES[color.trim().toLowerCase()]).filter(Boolean)
+  return colores.length ? [...new Set(colores)].slice(0, 2) : undefined
+}
+
 const formatoDia = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit',
 })
@@ -182,6 +196,7 @@ export function convertir(id, { matches: todos, competition }, { teams = [] }) {
     ...Object.values(calendario?.[temporada] ?? {}).flat(),
   ].sort()
 
+  const colores = new Map(teams.map((equipo) => [equipo.id, convertirColores(equipo.clubColors)]))
   const equipos = new Map()
   for (const equipo of matches.flatMap((m) => [m.homeTeam, m.awayTeam])) {
     if (!equipo?.name) continue
@@ -191,6 +206,7 @@ export function convertir(id, { matches: todos, competition }, { teams = [] }) {
       nombre: equipo.name,
       nombre_corto: equipo.shortName ?? undefined,
       escudo: equipo.crest ?? undefined,
+      colores: colores.get(equipo.id),
     })
   }
 

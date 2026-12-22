@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { teamColor, teamInitials } from '../utils/teamInitials';
+import { teamColor, teamInitials, textColor } from '../utils/teamInitials';
 import './TeamBadge.css';
 
-// Escudo o bandera de un equipo. Sin imagen, o si no carga, dibuja uno con sus iniciales.
+// Escudo o bandera de un equipo. Sin imagen, o si no carga, dibuja uno con sus iniciales
+// sobre el color principal del club y con el borde del segundo.
 // Es decorativo: el nombre del equipo siempre va escrito al lado.
-export default function TeamBadge({ name, image, isFlag = false }) {
+export default function TeamBadge({ name, image, colors, isFlag = false }) {
   const [failedImage, setFailedImage] = useState(null);
 
   if (!name) {
@@ -24,10 +25,11 @@ export default function TeamBadge({ name, image, isFlag = false }) {
   }
 
   const initials = teamInitials(name);
+  const [background, border = background] = colors ?? [teamColor(name)];
   return (
     <svg className="team-badge" viewBox="0 0 32 32" aria-hidden="true">
-      <path d="M16 1 29 5v11c0 7.5-5.4 12.6-13 15C8.4 28.6 3 23.5 3 16V5z" fill={teamColor(name)} />
-      <text x="16" y={initials.length > 2 ? 19 : 20} textAnchor="middle" fontSize={initials.length > 2 ? 10 : 13}>
+      <path d="M16 2 28 5.7V16c0 6.9-5 11.6-12 13.9C9 27.6 4 22.9 4 16V5.7z" fill={background} stroke={border} strokeWidth="2" />
+      <text x="16" y={initials.length > 2 ? 19 : 20} fill={textColor(background)} textAnchor="middle" fontSize={initials.length > 2 ? 9 : 12.5}>
         {initials}
       </text>
     </svg>
