@@ -2,12 +2,14 @@
 
 ## Si está en la API
 
-Las grandes ligas llegan solas de football-data.org. Un comando las trae enteras, con horarios y resultados, y se puede repetir para actualizarlas:
+Las grandes ligas y la Champions llegan solas de football-data.org. Un comando las trae enteras, con horarios y resultados, y se puede repetir para actualizarlas:
 
 ```
 npm run actualizar -- laliga --probar
 npm run actualizar -- laliga
 ```
+
+La Champions es `champions-league`. Se guarda desde la fase de liga: las rondas previas de verano no.
 
 Con `--probar` no se guarda nada. Las competiciones disponibles están en `scripts/lib/footballData.js`. Hace falta la configuración de más abajo y `FOOTBALL_API_KEY` en `.env`.
 

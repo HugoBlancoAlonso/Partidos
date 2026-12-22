@@ -1,6 +1,6 @@
-// Trae una liga entera de football-data.org y la guarda. Se puede repetir cuando se quiera.
+// Trae una competición entera de football-data.org y la guarda. Se puede repetir cuando se quiera.
 import { cargarEntorno, leerArgumentos, salir } from './lib/consola.js'
-import { COMPETICIONES, convertirLiga } from './lib/footballData.js'
+import { COMPETICIONES, convertir } from './lib/footballData.js'
 import { guardar } from './lib/guardar.js'
 
 const { probar, valores: [id, ...resto] } = leerArgumentos()
@@ -32,11 +32,18 @@ let datos
 try {
   // Sin indicar temporada, la API devuelve la actual
   const [partidos, equipos] = await Promise.all([pedir('matches'), pedir('teams')])
-  datos = convertirLiga(id, partidos, equipos)
+  datos = convertir(id, partidos, equipos)
 } catch (error) {
   salir(`Los datos de football-data.org no son los esperados. No se ha guardado nada.\n  ${error.message}`)
 }
 
-const sinHora = datos.partidos.filter((p) => !p.comienzo).length
-console.log(`\nDescargados ${datos.partidos.length} partidos, ${sinHora} con la hora por confirmar`)
+console.log(`\nDescargados ${datos.partidos.length} partidos, del ${datos.temporada.inicio} al ${datos.temporada.fin}`)
+for (const fase of datos.fases) {
+  const partidos = datos.partidos.filter((p) => p.fase === fase.id)
+  const sinHora = partidos.filter((p) => !p.comienzo && p.estado === 'programado').length
+  const sinEquipo = partidos.filter((p) => !p.local || !p.visitante).length
+  console.log(`  ${`${fase.nombre}:`.padEnd(18)} ${partidos.length}`
+    + (sinHora ? `, ${sinHora} con la hora por confirmar` : '')
+    + (sinEquipo ? `, ${sinEquipo} sin equipos todavía` : ''))
+}
 await guardar(datos, { probar })
