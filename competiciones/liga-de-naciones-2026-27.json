@@ -1,0 +1,32 @@
+{
+  "competicion": { "id": "liga-de-naciones", "nombre": "Liga de Naciones", "tipo": "selecciones" },
+  "temporada": { "nombre": "2026/27", "inicio": "2026-09-24", "fin": "2027-06-13" },
+
+  "fases": [
+    { "id": "fase-liga", "nombre": "Fase de liga", "tipo": "grupos" },
+    { "id": "cuartos", "nombre": "Cuartos de final", "tipo": "eliminatoria" },
+    { "id": "semifinales", "nombre": "Semifinales", "tipo": "eliminatoria" },
+    { "id": "final", "nombre": "Final", "tipo": "eliminatoria" }
+  ],
+
+  "equipos": [
+    { "id": "croacia", "nombre": "Croacia", "pais": "HR" },
+    { "id": "espana", "nombre": "España", "pais": "ES" },
+    { "id": "francia", "nombre": "Francia", "pais": "FR" },
+    { "id": "inglaterra", "nombre": "Inglaterra", "pais": "GB-ENG" },
+    { "id": "republica-checa", "nombre": "República Checa", "pais": "CZ" }
+  ],
+
+  "partidos": [
+    { "id": "1", "fase": "fase-liga", "grupo": "Grupo A3", "jornada": 1, "local": "inglaterra", "visitante": "espana", "fecha": "2026-09-26", "hora": "20:45", "estadio": "Wembley", "ciudad": "Londres", "estado": "terminado", "resultado": [2, 3] },
+    { "id": "2", "fase": "fase-liga", "grupo": "Grupo A3", "jornada": 2, "local": "espana", "visitante": "croacia", "fecha": "2026-09-29", "hora": "20:45", "estadio": "Estadio Ramón Sánchez-Pizjuán", "ciudad": "Sevilla", "estado": "terminado", "resultado": [4, 1] },
+    { "id": "3", "fase": "fase-liga", "grupo": "Grupo A3", "jornada": 3, "local": "espana", "visitante": "republica-checa", "fecha": "2026-10-03", "hora": "20:45", "estadio": "Estadio Carlos Tartiere", "ciudad": "Oviedo", "estado": "terminado", "resultado": [3, 1] },
+    { "id": "4", "fase": "fase-liga", "grupo": "Grupo A3", "jornada": 4, "local": "croacia", "visitante": "espana", "fecha": "2026-10-06", "hora": "20:45", "estadio": "Poljud", "ciudad": "Split", "estado": "terminado", "resultado": [1, 2] },
+    { "id": "5", "fase": "fase-liga", "grupo": "Grupo A3", "jornada": 5, "local": "republica-checa", "visitante": "espana", "fecha": "2026-11-12", "hora": "20:45", "estadio": "Epet Arena", "ciudad": "Praga", "estado": "terminado", "resultado": [0, 2] },
+    { "id": "6", "fase": "fase-liga", "grupo": "Grupo A3", "jornada": 6, "local": "espana", "visitante": "inglaterra", "fecha": "2026-11-15", "hora": "20:45", "estadio": "Estadio Metropolitano", "ciudad": "Madrid", "estado": "terminado", "resultado": [2, 3] },
+    { "id": "7", "fase": "cuartos", "cruce": "C1", "ida_vuelta": "ida", "local": "espana", "visitante": "francia", "fecha": "2027-03-25", "hora": "20:45", "estadio": "Mestalla", "ciudad": "Valencia" },
+    { "id": "8", "fase": "cuartos", "cruce": "C1", "ida_vuelta": "vuelta", "local": "francia", "visitante": "espana", "fecha": "2027-03-28", "hora": "20:45", "estadio": "Stade de France", "ciudad": "Saint-Denis" },
+    { "id": "9", "fase": "semifinales", "cruce": "SF1", "local_de": "ganador:C1", "local_texto": "Ganador España - Francia", "visitante_texto": "Ganador Países Bajos - Portugal" },
+    { "id": "10", "fase": "final", "cruce": "F", "local_de": "ganador:SF1", "local_texto": "Ganador semifinal 1", "visitante_texto": "Ganador semifinal 2", "fecha": "2027-06-13" }
+  ]
+}
